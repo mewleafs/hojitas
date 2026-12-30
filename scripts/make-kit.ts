@@ -39,12 +39,12 @@ const AIM: Record<string, [number, number]> = {
   body: [1800, 0.002], feet: [300, 0.006], armL: [280, 0.005], armR: [280, 0.005], stalk: [160, 0.008], leaf: [400, 0.004], petal: [500, 0.01], heart: [80, 0.02], twig: [50, 0.02], bud: [90, 0.02],
   clover: [900, 0.006], maple: [300, 0.008], curl: [560, 0.006], leaflet: [70, 0.02], closed: [220, 0.012], sepal: [50, 0.02],
   acorn: [800, 0.005], glasses: [600, 0.006], scarf: [520, 0.01], 'scarf end': [170, 0.01], knot: [70, 0.02], wing: [210, 0.01], 'wing low': [110, 0.02], pattern: [600, 0.008], blush: [60, 0.02],
-  holly: [260, 0.008], berries: [300, 0.01], ears: [320, 0.008], 'ear inside': [90, 0.015], vine: [160, 0.02], flower: [420, 0.01], 'flower two': [340, 0.01], 'flower heart': [220, 0.02], crown: [560, 0.006], gems: [170, 0.02], cap: [800, 0.005], gills: [130, 0.01],
+  holly: [260, 0.008], berries: [300, 0.01], ears: [320, 0.008], 'ear inside': [90, 0.015], vine: [160, 0.02], flower: [720, 0.004], 'flower two': [720, 0.004], 'flower heart': [440, 0.01], crown: [560, 0.006], gems: [170, 0.02], cap: [800, 0.005], gills: [130, 0.01],
   nightcap: [800, 0.005], bobble: [120, 0.01], hem: [260, 0.01], beanie: [600, 0.006], fold: [260, 0.01], 'heart glasses': [360, 0.006], shades: [260, 0.006], freckles: [100, 0.02], moustache: [260, 0.008], plaster: [260, 0.008], nose: [140, 0.01], 'nose shine': [20, 0.05],
   'bow band': [140, 0.02], bow: [320, 0.008], 'bow knot': [80, 0.015], collar: [200, 0.015], bell: [320, 0.01], 'collar leaf': [700, 0.008], 'collar band': [180, 0.015], butterfly: [360, 0.006], 'butterfly low': [280, 0.008], tail: [260, 0.008], belly: [240, 0.006],
 };
 /** Leaves, petals and wings: thinner than what their outline is moved to the front by (`stage.ts`). */
-const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two']);
+const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two', 'flower heart', 'vine']);
 const FACE: [number, number] = [420, 0.01];
 /** The feelings `life.ts` shows; the workshop has more. */
 const FACES = ['calm', 'blink', 'content', 'happy'];
