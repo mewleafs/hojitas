@@ -14,6 +14,7 @@ const shared = json('codes.json') as {
   bad: { text: string; why: string }[];
   won: { code: string; levels: number[] }[];
   tracks: string[];
+  free: Record<string, string[]>;
   options: Record<string, string[]>;
 };
 const LETTERS = 'CHDFGJKMNPRTWXY23456789';
@@ -55,10 +56,10 @@ test('the kit only ever added options, so the codes out there mean the same', ()
 
 test('what is won keeps its place too, and nothing that was free is locked', () => {
   assert.deepEqual(kit.tracks!.map((t) => t.id), shared.tracks, 'add new tracks to codes.json, at the end');
-  const free = { color: 6, body: 5, growth: 6, hat: 2, face: 2, extra: 2, neck: 2, back: 2, pattern: 2 } as Record<string, number>;
   for (const s of kit.slots)
     s.options.forEach((o, i) => {
-      if (i < Math.max(1, free[s.id] ?? 0)) assert.equal(o.needs, undefined, `${s.id} ${o.id}`);
+      if (!i || shared.free[s.id]?.includes(o.id)) assert.equal(o.needs, undefined, `${s.id} ${o.id}`);
+      else assert.ok(o.needs, `${s.id} ${o.id} is free: add it to codes.json's free`);
       if (o.needs) assert.ok(shared.tracks.includes(o.needs.track) && o.needs.level >= 1 && o.needs.level <= 10, `${s.id} ${o.id}`);
     });
 });

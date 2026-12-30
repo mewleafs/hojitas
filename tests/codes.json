@@ -50,6 +50,18 @@
     {"code":"PJGFGHFCCDYD","levels":[5,4,3,4,1,3,0,0,2]}
   ],
   "tracks": ["chatter", "loyal", "streak", "player", "supporter", "veteran", "earlyBird", "lucky", "stamps"],
+  "free": {
+    "color": ["blossom", "sun", "maple", "dew", "lilac"],
+    "body": ["mochi", "drop", "round", "bean"],
+    "growth": ["flower", "clover", "maple", "fern", "bud", "holly", "bare"],
+    "hat": ["acorn", "ears", "flowers", "nightcap"],
+    "face": ["shiny", "kitty", "grumpy", "wink", "sleepy", "cheerful", "laugh", "lashes", "teary", "cheeky", "amazed"],
+    "extra": ["glasses"],
+    "neck": ["scarf", "collar"],
+    "back": ["wings"],
+    "pattern": ["dots", "belly", "hearts", "stripes"],
+    "detail": ["freckles"]
+  },
   "options": {
     "color": ["sprout", "blossom", "sun", "maple", "dew", "lilac"],
     "body": ["sprout", "mochi", "drop", "round", "bean"],
@@ -58,7 +70,7 @@
     "face": ["classic", "shiny", "kitty", "grumpy", "love", "stars", "wink", "sleepy", "cheerful", "laugh", "lashes", "teary", "cheeky", "vampire", "amazed", "dizzy", "bunny", "duck"],
     "extra": ["none", "glasses", "heartglasses", "shades"],
     "neck": ["none", "scarf", "bow", "bell", "collar"],
-    "back": ["none", "wings", "shell", "butterfly", "tail"],
+    "back": ["none", "wings", "butterfly", "tail"],
     "pattern": ["none", "dots", "belly", "hearts", "stripes"],
     "detail": ["none", "freckles", "moustache", "plaster", "nose"]
   }
