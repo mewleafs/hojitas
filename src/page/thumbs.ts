@@ -11,7 +11,7 @@ const CLOSE: Record<string, { body: number; up: number }> = {
 };
 
 export class Thumbs {
-  private stage: Stage;
+  readonly stage: Stage;
   private kit: Kit;
   private life = new Life(0);
 

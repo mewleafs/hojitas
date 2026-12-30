@@ -38,6 +38,9 @@ header p { margin: 4px 0 0; color: var(--ink-soft); }
 .trouble { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 90px; margin: 0 auto; max-width: 34ch; text-align: center; text-wrap: balance; }
 .share { position: absolute; z-index: 3; top: max(8px, env(safe-area-inset-top)); right: 8px; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 14px; font-weight: 500; }
 .share svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.share-menu { position: absolute; z-index: 4; top: calc(max(8px, env(safe-area-inset-top)) + 48px); right: 8px; display: grid; padding: 6px; border-radius: 18px; background: var(--cream); box-shadow: 0 6px 20px #12261f40; }
+.share-menu button { min-height: 44px; padding: 0 14px; border-radius: 12px; text-align: left; font-weight: 500; }
+.no-pictures .photo { display: none; }
 /* Somebody else's Hojita, from their link: only to look at. */
 .guest :is(.tabs, fieldset, .on-hill, .share, .copy code) { display: none; }
 .guest .copy { justify-content: center; margin-top: 18px; padding: 8px 20px; }
@@ -96,7 +99,11 @@ dialog input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border:
 dialog form button { min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; }
 dialog :focus-visible { outline-color: var(--hill); }
 #won-error { margin: 8px 0 0; min-height: 1.4em; color: #8a2f1f; }
-#won-close { display: block; min-height: 44px; margin: 4px auto -8px; padding: 0 20px; border-radius: 14px; font-weight: 500; }
+#photo { display: block; width: min(100%, 50dvh); margin: 16px auto 0; border-radius: 18px; }
+#photo-box p { text-align: center; }
+.photo-do { display: flex; gap: 8px; }
+.photo-do > * { flex: 1; display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; text-decoration: none; }
+.close { display: block; min-height: 44px; margin: 4px auto -8px; padding: 0 20px; border-radius: 14px; font-weight: 500; }
 :disabled { opacity: .5; cursor: default; }
 
 /* The longest code there is still fits. */
@@ -106,7 +113,7 @@ dialog :focus-visible { outline-color: var(--hill); }
 }
 @media (hover: hover) {
   fieldset { scrollbar-width: thin; scrollbar-color: var(--hill-up) transparent; }
-  .share:hover { background: #24483c1a; }
+  .share:hover, .share-menu button:hover { background: #24483c1a; }
   .copy:hover:not(:disabled) { background: #e8f7ba; }
   label:not(.shut):hover input:not(:checked) ~ canvas { background: #41735f; }
   .on-hill:hover, .tabs button:hover { background: var(--hill-up); }
@@ -115,6 +122,7 @@ dialog :focus-visible { outline-color: var(--hill); }
   :root { --ground: 72px; }
   .scene header { padding: 32px 40px 0; }
   .share { top: 28px; right: 28px; }
+  .share-menu { top: 76px; right: 28px; }
   h1 { font-size: 2.5rem; }
   header p { font-size: 1.125rem; }
   .on-hill { bottom: 4px; }

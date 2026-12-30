@@ -18,10 +18,15 @@
           <h1>Haz tu Hojita</h1>
           <p>Saldrá en el stream de Mewleafs.</p>
         </header>
-        <button type="button" class="share" id="share">
+        <button type="button" class="share" id="share" aria-expanded="false" aria-controls="share-menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.8M7.8 7.6 12 3.4l4.2 4.2M7 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-1" /></svg>
           <span id="share-label" role="status"></span>
         </button>
+        <div class="share-menu" id="share-menu" hidden>
+          <button type="button" id="share-link">Enlace</button>
+          <button type="button" class="photo" id="photo-hill">Imagen con fondo</button>
+          <button type="button" class="photo" id="photo-alone">Imagen sin fondo</button>
+        </div>
         <canvas id="hojita" role="img"></canvas>
         <p class="trouble" id="trouble" role="alert" hidden></p>
         <button type="button" class="on-hill won" id="won" aria-haspopup="dialog" hidden>
@@ -52,7 +57,14 @@
         <div><input id="won-code" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="submit">Desbloquear</button></div>
         <p id="won-error" role="alert"></p>
       </form>
-      <button type="button" id="won-close">Cerrar</button>
+      <button type="button" class="close" id="won-close">Cerrar</button>
+    </dialog>
+    <dialog id="photo-box" aria-labelledby="photo-title">
+      <h2 id="photo-title">Tu imagen</h2>
+      <img id="photo" alt="Tu Hojita" />
+      <p>Si no se guarda, mantén pulsada la imagen.</p>
+      <div class="photo-do"><a id="photo-save">Guardar</a><button type="button" id="photo-send">Compartir</button></div>
+      <button type="button" class="close" id="photo-close">Cerrar</button>
     </dialog>
     <template id="lock"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" /><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" /></svg></template>
     <script type="module" src="/src/page/main.ts"></script>

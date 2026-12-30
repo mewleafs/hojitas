@@ -12,6 +12,7 @@ export const WORDS = {
   loaded: 'Aquí tienes tu Hojita. Cámbiale lo que quieras.',
   share: 'Compartir',
   shared: '¡Copiado!',
+  noPhoto: 'No se pudo hacer la imagen. Inténtalo otra vez.',
   linkByHand: 'No se pudo copiar solo. Mantén pulsado el enlace y cópialo.',
   shareTitle: 'Mi Hojita',
   guest: 'Alguien te ha compartido su Hojita.',
