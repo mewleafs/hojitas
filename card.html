@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hojitas · the picture of shared links</title>
+    <style>
+      @font-face { font-family: Fraunces; src: url(/fonts/fraunces-700-latin.woff2); font-weight: 700; }
+      @font-face { font-family: Signika; src: url(/fonts/signika-latin.woff2); font-weight: 300 700; }
+      /* Made with: msedge --headless --window-size=1200,630 --screenshot=<public/card.png> http://localhost:1440/card.html */
+      body { margin: 0; position: relative; width: 1200px; height: 630px; overflow: hidden; background: #eaf2da; color: #1d3a2f; font-family: Signika, sans-serif; }
+      i { position: absolute; border-radius: 50%; }
+      .far { left: 520px; top: 400px; width: 1300px; height: 620px; background: #cfe0ac; }
+      .hill { left: -250px; top: 500px; width: 1700px; height: 700px; background: #24483c; }
+      canvas { position: absolute; inset: 0; width: 1200px; height: 630px; }
+      div { position: absolute; left: 76px; top: 150px; }
+      h1 { margin: 0; font: 700 104px/1 Fraunces, serif; letter-spacing: -.01em; }
+      p { margin: 24px 0 0; font-size: 38px; line-height: 1.25; color: #456452; }
+    </style>
+  </head>
+  <body>
+    <i class="far"></i><i class="hill"></i>
+    <canvas></canvas>
+    <div><h1>Haz tu<br />Hojita</h1><p>Para los streams<br />de Mewleafs</p></div>
+    <script type="module">
+      import { Life, Stage, Swing, readKit } from '/src/character/index.ts';
+      const canvas = document.querySelector('canvas');
+      const k = devicePixelRatio;
+      canvas.width = 1200 * k;
+      canvas.height = 630 * k;
+      const kit = readKit(await (await fetch('/hojita.kit.json')).json());
+      const stage = new Stage(canvas, kit);
+      const q = new URLSearchParams(location.search);
+      const life = new Life(0).idle(0.4);
+      life.wave();
+      const actor = { life, swing: new Swing(), t: 0, choice: [] };
+      const at = Number(q.get('t') ?? 1.2);
+      const draw = () => {
+        // In small steps, so the leaves swing as they would.
+        while (actor.t < at) (actor.t = Math.min(at, actor.t + 1 / 60)), stage.draw([actor], { body: 330 * k, ground: 92 * k, left: 850 / 330 });
+        stage.draw([actor], { body: 330 * k, ground: 92 * k, left: 850 / 330 });
+        requestAnimationFrame(draw);
+      };
+      draw();
+    </script>
+  </body>
+</html>

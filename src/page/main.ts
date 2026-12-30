@@ -361,7 +361,6 @@ $('#won-form').onsubmit = (e) => {
   alive?.cheer();
 };
 $('#copy').onclick = () => void copy();
-canvas.onclick = () => alive?.cheer();
 
 show();
 try {
