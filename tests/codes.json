@@ -1,0 +1,54 @@
+{
+  "about": "Read by the tests here and in Leafs Live (Rust and TypeScript). Codes are out there: add lines, never change one.",
+  "codes": [
+    {"code":"H8D","choice":[]},
+    {"code":"HH5G","choice":[1]},
+    {"code":"HD3J","choice":[2]},
+    {"code":"HFYK","choice":[3]},
+    {"code":"HGWM","choice":[4]},
+    {"code":"HJRN","choice":[5]},
+    {"code":"HCFXM","choice":[0,3]},
+    {"code":"HJCCMHR","choice":[5,0,0,7]},
+    {"code":"H8HH","choice":[21]},
+    {"code":"H9C9D","choice":[22]},
+    {"code":"H9H7F","choice":[23]},
+    {"code":"H99CDC","choice":[44]},
+    {"code":"H998HM6","choice":[65,1]},
+    {"code":"HGWFNHKD9NJ5F","choice":[4,12,3,8,1,6,2,30,5]}
+  ],
+  "read": [
+    {"text":"hjrn","choice":[5]},
+    {"text":" HJ-RN 󠀀","choice":[5]},
+    {"text":"<HJRN>","choice":[5]},
+    {"text":"HJCC87","choice":[5]}
+  ],
+  "bad": [
+    {"text":"","why":"typo"},
+    {"text":"H","why":"typo"},
+    {"text":"hola","why":"typo"},
+    {"text":"hojita","why":"typo"},
+    {"text":"HJRNC","why":"typo"},
+    {"text":"HJR","why":"typo"},
+    {"text":"HJNR","why":"typo"},
+    {"text":"HKRN","why":"typo"},
+    {"text":"HJRN gracias","why":"typo"},
+    {"text":"CG2J","why":"typo"},
+    {"text":"H99D","why":"typo"},
+    {"text":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH","why":"typo"},
+    {"text":"ñandú","why":"typo"},
+    {"text":"🌱","why":"typo"},
+    {"text":"DGPP","why":"newer"},
+    {"text":"FHDF2C","why":"newer"}
+  ],
+  "options": {
+    "color": ["sprout", "blossom", "sun", "maple", "dew", "lilac"],
+    "body": ["sprout", "mochi", "drop", "round", "bean"],
+    "growth": ["leaves", "flower", "clover", "maple", "fern", "bud"],
+    "hat": ["none", "acorn"],
+    "face": ["classic", "shiny"],
+    "extra": ["none", "glasses"],
+    "neck": ["none", "scarf"],
+    "back": ["none", "wings"],
+    "pattern": ["none", "dots"]
+  }
+}

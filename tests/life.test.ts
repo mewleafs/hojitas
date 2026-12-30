@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readKit, unpack } from '../src/character/kit.ts';
+import { mix, open } from '../src/character/mix.ts';
 import { boneTurns, Life, REST, Swing } from '../src/character/life.ts';
 
 const kit = readKit(JSON.parse(readFileSync(new URL('../public/hojita.kit.json', import.meta.url), 'utf8')))!;
@@ -22,13 +23,37 @@ test('the kit is whole: points, triangles and colours fit together', () => {
       assert.ok(Math.max(...bones.slice(i * 4, i * 4 + 4)) < kit.bones.length);
     }
   }
-  const body = kit.meshes.find((m) => !m.face)!;
-  assert.ok(unpack(body.index).length / 6 < 6500, 'light enough to have ten at once');
 });
 
-test('every face a move uses is in the kit', () => {
+test('every mix fits: whole, light enough for ten at once, and with every face a move uses', () => {
   const life = new Life().wave().look().happy().idle();
-  for (let t = 0; t < life.t; t += 0.02) assert.ok(kit.meshes.some((m) => m.face === life.faceAt(t)), life.faceAt(t));
+  const faces = new Set<string>();
+  for (let t = 0; t < life.t; t += 0.02) faces.add(life.faceAt(t));
+  // Each option by itself on each body, and everything at once.
+  const bodies = kit.slots.findIndex((s) => s.id === 'body');
+  const all = kit.slots.map((s) => s.options.length - 1);
+  for (let b = 0; b < kit.slots[bodies].options.length; b++) {
+    const on = (c: number[]) => c.map((n, i) => (i === bodies ? b : n));
+    for (const c of [on(all), ...kit.slots.flatMap((s, i) => s.options.map((_, n) => on(kit.slots.map((__, j) => (j === i ? n : 0)))))]) {
+      const m = mix(kit, c);
+      assert.ok(m.body.index.length / 3 < 9000, String(c));
+      assert.ok(m.rows.length <= 64);
+      for (const f of faces) assert.ok(m.faces[f], f);
+      for (const s of [m.body, ...Object.values(m.faces)]) {
+        assert.ok(s.position.every((v) => Number.isFinite(v) && Math.abs(v) < 2), String(c));
+        assert.ok(s.index.every((i) => i < s.position.length / 3));
+        for (let i = 0; i < s.normal.length; i += 3) assert.ok(Math.abs(Math.hypot(s.normal[i], s.normal[i + 1], s.normal[i + 2]) - 127) < 3, 'normals are one long');
+      }
+    }
+  }
+});
+
+test('a hat lifts what grows, and a part on the first body stays where it was made', () => {
+  const at = (id: string, n: number) => kit.slots.map((s) => (s.id === id ? n : 0));
+  const stalk = kit.bones.findIndex((b) => b.name === 'stalk');
+  assert.ok(Math.abs(mix(kit, at('hat', 1)).bones[stalk][2] - mix(kit, []).bones[stalk][2] - 0.05) < 1e-6);
+  const face = kit.slots.find((s) => s.id === 'face')!.options[0].part!.faces!.calm;
+  assert.deepEqual(mix(kit, []).faces.calm.position, open(kit.meshes[face]).position);
 });
 
 test('keys are in order, so no move jumps', () => {

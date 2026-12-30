@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#eaf2da" />
+    <title>Haz tu Hojita</title>
+    <meta name="description" content="Haz tu propia Hojita y mírala en el stream de Mewleafs." />
+    <link rel="preload" href="/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/page/page.css" />
+  </head>
+  <body>
+    <main>
+      <section class="scene">
+        <header>
+          <h1>Haz tu Hojita</h1>
+          <p>Saldrá en el stream de Mewleafs.</p>
+        </header>
+        <canvas id="hojita" role="img"></canvas>
+        <p class="trouble" id="trouble" role="alert" hidden></p>
+        <button type="button" class="random" id="random">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><g class="dots"><circle cx="8.3" cy="8.3" r="1.5" /><circle cx="15.7" cy="8.3" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="8.3" cy="15.7" r="1.5" /><circle cx="15.7" cy="15.7" r="1.5" /></g></svg>
+          Al azar
+        </button>
+      </section>
+      <section class="panel">
+        <div class="tabs" id="tabs" role="group" aria-label="Partes"></div>
+        <fieldset id="options"></fieldset>
+        <div class="end">
+          <button type="button" class="copy" id="copy"><span id="copy-label"></span><code id="code"></code></button>
+          <input class="by-hand" id="by-hand" readonly hidden aria-label="Tu código" />
+          <p class="next" id="next" role="status"></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/page/main.ts"></script>
+  </body>
+</html>

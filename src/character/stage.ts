@@ -3,16 +3,18 @@
  * shade and a thin outline. Everybody stands on one line; x is in body heights from the left edge
  * of the canvas. With nobody on it, `clear` leaves it empty and nothing runs.
  */
-import { unpack, type Kit } from './kit.ts';
+import type { Kit, Point } from './kit.ts';
 import { boneTurns, type BoneTurn, type Life, type Swing } from './life.ts';
+import { mix, open, shapeOf, type Shape } from './mix.ts';
+import { basesOf, tint } from './parts.ts';
 
 export interface Actor {
   life: Life;
   swing: Swing;
   /** Seconds since its life began. */
   t: number;
-  /** Colours of its own, one pair for each of the kit's paints. */
-  colors?: [string, string][];
+  /** What it is made of: an option for each of the kit's slots; the first ones when left out. */
+  choice?: readonly number[];
 }
 
 export interface View {
@@ -20,6 +22,8 @@ export interface View {
   body: number;
   /** Pixels from the bottom of the canvas to the ground. */
   ground: number;
+  /** Where x = 0 is, in body heights from the left edge (0 when left out). */
+  left?: number;
 }
 
 /** Seen a little from above, as in the workshop's pictures. */
@@ -28,12 +32,12 @@ const LIGHT = ((v) => v.map((x) => x / Math.hypot(...v)))([-0.42, -0.8, 0.95]);
 
 const VERT = `#version 300 es
 layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec4 paint; layout(location=3) in uvec4 bone; layout(location=4) in vec4 weight;
-uniform mat4 bones[16]; uniform vec3 boxMin, boxSize; uniform vec2 screen, tilt; uniform float body, ground, line, near;
+uniform mat4 bones[16]; uniform vec2 screen, tilt; uniform float body, ground, line, near;
 out vec3 vNormal; out float vMix; flat out int vRow;
 void main() {
   mat4 m = bones[bone.x] * weight.x + bones[bone.y] * weight.y + bones[bone.z] * weight.z + bones[bone.w] * weight.w;
   vNormal = normalize(mat3(m) * normal); vMix = paint.y; vRow = int(paint.x * 255. + .5);
-  vec3 p = (m * vec4(boxMin + position * boxSize, 1.)).xyz + vNormal * line;
+  vec3 p = (m * vec4(position, 1.)).xyz + vNormal * line;
   float up = p.z * tilt.x - p.y * -tilt.y, deep = p.y * tilt.x - p.z * tilt.y - near;
   gl_Position = vec4(p.x * body / screen.x * 2. - 1., (up * body + ground) / screen.y * 2. - 1., deep * .2, 1.);
   if (line > 0. && paint.z < .5) gl_Position = vec4(2., 2., 2., 1.);
@@ -65,17 +69,32 @@ function local(at: number[], b: BoneTurn | undefined, out: Mat) {
 
 interface Drawn {
   vao: WebGLVertexArrayObject;
+  buffers: WebGLBuffer[];
   n: number;
 }
+
+/** One mix of parts on the graphics card. */
+interface Look {
+  body: Drawn;
+  faces: Map<string, Drawn>;
+  bones: Point[];
+  rows: number[];
+  /** The picture it was last in. */
+  used: number;
+}
+
+/** So many mixes stay on the card; who comes again after that is put together again. */
+const LOOKS = 24;
 
 export class Stage {
   private gl: WebGL2RenderingContext;
   private at: Record<string, WebGLUniformLocation | null> = {};
-  private body!: Drawn;
-  private faces = new Map<string, Drawn>();
+  private looks = new Map<string, Look>();
+  private meshes = new Map<number, Shape>();
+  private colors = new Map<string, Float32Array>();
+  private pictures = 0;
   private parents: number[];
   private bones: Float32Array;
-  private kitColors: Float32Array;
   readonly kit: Kit;
   readonly canvas: HTMLCanvasElement;
 
@@ -87,7 +106,6 @@ export class Stage {
     this.canvas = canvas;
     this.parents = kit.bones.map((b) => kit.bones.findIndex((p) => p.name === b.parent));
     this.bones = new Float32Array(16 * 16);
-    this.kitColors = this.colors(kit.paints.map((p) => p.colors));
     this.build();
   }
 
@@ -104,9 +122,7 @@ export class Stage {
     }
     gl.linkProgram(program);
     gl.useProgram(program);
-    for (const u of ['bones', 'boxMin', 'boxSize', 'screen', 'tilt', 'body', 'ground', 'line', 'near', 'colors', 'light', 'shade', 'ink', 'shadeAt', 'mode']) this.at[u] = gl.getUniformLocation(program, u);
-    gl.uniform3fv(this.at.boxMin, kit.box.min);
-    gl.uniform3fv(this.at.boxSize, kit.box.size);
+    for (const u of ['bones', 'screen', 'tilt', 'body', 'ground', 'line', 'near', 'colors', 'light', 'shade', 'ink', 'shadeAt', 'mode']) this.at[u] = gl.getUniformLocation(program, u);
     gl.uniform3fv(this.at.light, LIGHT);
     gl.uniform3fv(this.at.shade, kit.shade);
     gl.uniform3fv(this.at.ink, kit.ink);
@@ -115,35 +131,75 @@ export class Stage {
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.clearColor(0, 0, 0, 0);
-    this.faces.clear();
-    for (const m of kit.meshes) {
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      const buffer = (data: string, target: number) => {
-        gl.bindBuffer(target, gl.createBuffer());
-        gl.bufferData(target, unpack(data), gl.STATIC_DRAW);
-      };
-      const attribute = (i: number, data: string, size: number, type: number, normalized: boolean) => {
-        buffer(data, gl.ARRAY_BUFFER);
-        gl.enableVertexAttribArray(i);
-        if (normalized) gl.vertexAttribPointer(i, size, type, true, 0, 0);
-        else gl.vertexAttribIPointer(i, size, type, 0, 0);
-      };
-      attribute(0, m.position, 3, gl.UNSIGNED_SHORT, true);
-      attribute(1, m.normal, 3, gl.BYTE, true);
-      attribute(2, m.paint, 4, gl.UNSIGNED_BYTE, true);
-      attribute(3, m.bones, 4, gl.UNSIGNED_BYTE, false);
-      attribute(4, m.weights, 4, gl.UNSIGNED_BYTE, true);
-      buffer(m.index, gl.ELEMENT_ARRAY_BUFFER);
-      const drawn = { vao, n: unpack(m.index).length / 2 };
-      if (m.face) this.faces.set(m.face, drawn);
-      else this.body = drawn;
+    this.looks.clear();
+  }
+
+  private load(s: Shape): Drawn {
+    const { gl } = this;
+    const vao = gl.createVertexArray();
+    const buffers: WebGLBuffer[] = [];
+    gl.bindVertexArray(vao);
+    const buffer = (data: Shape[keyof Shape], target: number) => {
+      const b = gl.createBuffer();
+      buffers.push(b);
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+    };
+    const attribute = (i: number, data: Shape[keyof Shape], size: number, type: number, whole = false) => {
+      buffer(data, gl.ARRAY_BUFFER);
+      gl.enableVertexAttribArray(i);
+      if (whole) gl.vertexAttribIPointer(i, size, type, 0, 0);
+      else gl.vertexAttribPointer(i, size, type, true, 0, 0);
+    };
+    attribute(0, s.position, 3, gl.FLOAT);
+    attribute(1, s.normal, 3, gl.BYTE);
+    attribute(2, s.paint, 4, gl.UNSIGNED_BYTE);
+    attribute(3, s.bones, 4, gl.UNSIGNED_BYTE, true);
+    attribute(4, s.weights, 4, gl.UNSIGNED_BYTE);
+    buffer(s.index, gl.ELEMENT_ARRAY_BUFFER);
+    return { vao, buffers, n: s.index.length };
+  }
+
+  /** The mix of a choice, put together the first time it is drawn. */
+  private look(choice: readonly number[]): Look {
+    const key = shapeOf(this.kit, choice);
+    let look = this.looks.get(key);
+    if (!look) {
+      const m = mix(this.kit, choice, (i) => {
+        let s = this.meshes.get(i);
+        if (!s) this.meshes.set(i, (s = open(this.kit.meshes[i])));
+        return s;
+      });
+      look = { body: this.load(m.body), faces: new Map(Object.entries(m.faces).map(([f, s]) => [f, this.load(s)])), bones: m.bones, rows: m.rows, used: 0 };
+      this.looks.set(key, look);
+    }
+    look.used = this.pictures;
+    return look;
+  }
+
+  /** Takes the mixes nobody wore for the longest time off the card. */
+  private tidy() {
+    if (this.looks.size <= LOOKS) return;
+    const old = [...this.looks].filter(([, l]) => l.used < this.pictures).sort(([, a], [, b]) => a.used - b.used);
+    for (const [key, l] of old.slice(0, this.looks.size - LOOKS)) {
+      this.looks.delete(key);
+      for (const d of [l.body, ...l.faces.values()]) {
+        this.gl.deleteVertexArray(d.vao);
+        for (const b of d.buffers) this.gl.deleteBuffer(b);
+      }
     }
   }
 
-  private colors(pairs: [string, string][]): Float32Array {
-    const out = new Float32Array(128 * 3);
-    pairs.flat().forEach((c, i) => out.set([1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16) / 255), i * 3));
+  private colorsOf(look: Look, choice: readonly number[]): Float32Array {
+    const bases = basesOf(this.kit, choice);
+    const key = `${bases.body}${bases.limbs}${look.rows}`;
+    let out = this.colors.get(key);
+    if (!out) {
+      if (this.colors.size > 200) this.colors.clear();
+      out = new Float32Array(128 * 3);
+      look.rows.forEach((row, i) => this.kit.paints[row].colors.forEach((c, j) => out!.set(tint(c, bases), (i * 2 + j) * 3)));
+      this.colors.set(key, out);
+    }
     return out;
   }
 
@@ -152,13 +208,13 @@ export class Stage {
   }
 
   /** Where each bone's points go, with the character at rest taken off. */
-  private pose(turns: Record<string, BoneTurn>) {
+  private pose(turns: Record<string, BoneTurn>, rest: Point[]) {
     const { bones } = this.kit;
     const own = new Float32Array(16);
     const world: Mat[] = [];
     bones.forEach((b, i) => {
       const p = this.parents[i];
-      const at = p < 0 ? b.at : b.at.map((x, a) => x - bones[p].at[a]);
+      const at = p < 0 ? rest[i] : rest[i].map((x, a) => x - rest[p][a]);
       const m = new Float32Array(16);
       local(at, turns[b.name], own);
       if (p < 0) m.set(own);
@@ -166,7 +222,7 @@ export class Stage {
       world.push(m);
       const out = this.bones.subarray(i * 16, i * 16 + 16);
       out.set(m);
-      for (let r = 0; r < 3; r++) out[12 + r] = m[12 + r] - (m[r] * b.at[0] + m[4 + r] * b.at[1] + m[8 + r] * b.at[2]);
+      for (let r = 0; r < 3; r++) out[12 + r] = m[12 + r] - (m[r] * rest[i][0] + m[4 + r] * rest[i][1] + m[8 + r] * rest[i][2]);
     });
   }
 
@@ -177,11 +233,15 @@ export class Stage {
     gl.uniform2f(at.screen, this.canvas.width, this.canvas.height);
     gl.uniform1f(at.body, view.body);
     gl.uniform1f(at.ground, view.ground);
+    this.pictures++;
     for (const a of actors) {
+      const look = this.look(a.choice ?? []);
       a.swing.to(a.life, a.t);
-      this.pose(boneTurns(a.life.pose(a.t), a.swing, a.t));
+      const pose = a.life.pose(a.t);
+      pose.x += view.left ?? 0;
+      this.pose(boneTurns(pose, a.swing, a.t), look.bones);
       gl.uniformMatrix4fv(at.bones, false, this.bones);
-      gl.uniform3fv(at.colors, a.colors ? this.colors(a.colors) : this.kitColors);
+      gl.uniform3fv(at.colors, this.colorsOf(look, a.choice ?? []));
       // Each one over those before it, whole.
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const pass = (d: Drawn, mode: number, line: number, near: number) => {
@@ -192,11 +252,13 @@ export class Stage {
         gl.drawElements(gl.TRIANGLES, d.n, gl.UNSIGNED_SHORT, 0);
       };
       gl.cullFace(gl.BACK);
-      pass(this.body, 0, 0, 0);
-      const face = this.faces.get(a.life.faceAt(a.t)) ?? this.faces.get('calm');
+      pass(look.body, 0, 0, 0);
+      const face = look.faces.get(a.life.faceAt(a.t)) ?? look.faces.get('calm');
       if (face) pass(face, 1, 0, 0.02);
       gl.cullFace(gl.FRONT);
-      pass(this.body, 2, this.kit.line, 0);
+      // A little nearer, so that skin doesn't cut through the line of what is worn on it.
+      pass(look.body, 2, this.kit.line, 0.024);
     }
+    this.tidy();
   }
 }

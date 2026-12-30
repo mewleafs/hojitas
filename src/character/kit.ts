@@ -1,24 +1,28 @@
 /**
- * A character kit: the shapes, bones and colours a character is drawn from. One JSON file, its
- * numbers packed as base64. Made by `scripts/make-kit.ts`. Coordinates are Blender's: x to the
- * side, z up, the character looks towards -y, and it stands on 0 with a body 1 high.
+ * A character kit: the parts a character is put together from, its bones and its colours. One JSON
+ * file, its shapes packed as base64. Made by `scripts/make-kit.ts`. Coordinates are Blender's: x to
+ * the side, z up, the character looks towards -y, and it stands on 0 with the first body 1 high.
+ *
+ * Every part is one mesh, made on the first body; `mix.ts` moves it onto the others.
  */
+export type Point = [number, number, number];
+
 export interface Bone {
   name: string;
   parent: string;
-  /** Where it turns, with the character at rest. */
-  at: [number, number, number];
+  /** Where it turns, with the first character at rest. Parts may have it elsewhere (`Part.at`). */
+  at: Point;
 }
 
 export interface PackedMesh {
-  /** The feeling whose face it is; empty for the body. */
-  face: string;
   count: number;
-  /** Uint16 × 3, over the kit's `box`. */
+  /** Where its points are: the lowest corner and the size. */
+  box: { min: Point; size: Point };
+  /** Uint16 × 3, over `box`. */
   position: string;
   /** Int8 × 3. */
   normal: string;
-  /** Uint8 × 4: the colour's row, how far it is from the row's first colour to its second, whether it has an outline, unused. */
+  /** Uint8 × 4: the kit's row of colours, how far it is from the row's first colour to its second, whether it has an outline, unused. */
   paint: string;
   /** Uint8 × 4 each. */
   bones: string;
@@ -27,25 +31,93 @@ export interface PackedMesh {
   index: string;
 }
 
-/** Two colours a surface goes between, and what they belong to (so that a viewer can change them). */
-export interface PaintRow {
-  role: 'body' | 'limb' | 'face';
-  colors: [string, string];
+/** What a viewer's colour changes; everything else is made from these two or stays as it is. */
+export type Base = 'body' | 'limbs';
+/** A colour: `#rrggbb`, or one of the character's own with some of another in it. */
+export type Tint = string | { of: Base; with: string; mix: number };
+
+/** Two colours a surface goes between, and the area of the character they belong to. */
+export interface Row {
+  area: string;
+  colors: [Tint, Tint];
+}
+
+/** Where a slot is on a body, and how its parts go along with that body's shape (see `mix.ts`). */
+export interface Place {
+  way: 'stand' | 'lay' | 'wrap';
+  size: number;
+  at: Point;
+  /** For `wrap`: how far along the outline it is, and how much longer the way is above and below it. */
+  along?: number;
+  up?: number;
+  down?: number;
+}
+
+/** A body's outline from the middle of its bottom to the top of its head: every body is a turned one. */
+export interface Outline {
+  along: number[];
+  r: number[];
+  z: number[];
+  /** Which way is out. */
+  nr: number[];
+  nz: number[];
+  /** How far its middle is to the side. */
+  middle: number[];
+}
+
+export interface Part {
+  mesh?: number;
+  /** The mesh of each feeling. */
+  faces?: Record<string, number>;
+  /** Where bones are with this part, on the first body. */
+  at?: Record<string, Point>;
+  /** How much higher what stands on it goes. */
+  lift?: number;
+  /** What it can't go with: parts, or whole slots, which are then not drawn. */
+  no?: string[];
+  /** Of a body: its outline, and where each slot is on it. */
+  outline?: Outline;
+  places?: Record<string, Place>;
+}
+
+/** One thing a viewer can choose. Codes hold its place in the list, so options are only ever added at the end and never taken out. */
+export interface Option {
+  id: string;
+  name: string;
+  colors?: Record<Base, string>;
+  part?: Part;
+}
+
+/** Something about the character that can be chosen. The first option is what everyone begins with. New slots go last. */
+export interface Slot {
+  id: string;
+  name: string;
+  /** The slot its parts stand on, when something is there. */
+  on?: string;
+  options: Option[];
 }
 
 export interface Kit {
   format: 'character-kit';
-  version: 0;
-  box: { min: [number, number, number]; size: [number, number, number] };
+  version: 1;
   /** The outline's width, in body heights. */
   line: number;
   /** What the outline and the shade multiply a colour by, and where the shade begins. */
-  ink: [number, number, number];
-  shade: [number, number, number];
+  ink: Point;
+  shade: Point;
   shadeAt: number;
+  /** A body's depth, of its width. */
+  deep: number;
   bones: Bone[];
-  paints: PaintRow[];
+  /** The colours of whoever chose none. */
+  colors: Record<Base, string>;
+  paints: Row[];
   meshes: PackedMesh[];
+  slots: Slot[];
+  /** What viewers type in chat before their code, without the `!`. */
+  command?: string;
+  /** Where they make their own. */
+  page?: string;
 }
 
 export function unpack(b64: string): Uint8Array<ArrayBuffer> {
@@ -58,7 +130,8 @@ export function unpack(b64: string): Uint8Array<ArrayBuffer> {
 /** The kit in `v`, or null when it isn't one this version can draw. */
 export function readKit(v: unknown): Kit | null {
   const k = v as Partial<Kit> | null;
-  if (!k || k.format !== 'character-kit' || k.version !== 0) return null;
-  if (!Array.isArray(k.bones) || !Array.isArray(k.meshes) || !Array.isArray(k.paints) || !k.meshes.length || k.bones.length > 16 || k.paints.length > 64) return null;
+  if (!k || k.format !== 'character-kit' || k.version !== 1) return null;
+  if (![k.bones, k.meshes, k.paints, k.slots].every((l) => Array.isArray(l) && l.length) || k.bones!.length > 16 || k.paints!.length > 256) return null;
+  if (!k.slots!.every((s) => Array.isArray(s?.options) && s.options.length) || !k.slots!.some((s) => s.options[0].part?.outline)) return null;
   return k as Kit;
 }

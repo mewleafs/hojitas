@@ -1,0 +1,95 @@
+@font-face { font-family: Fraunces; src: url(/fonts/fraunces-700-latin.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Signika; src: url(/fonts/signika-latin.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --sky: #eaf2da;
+  --far: #cfe0ac;
+  --hill: #24483c;
+  --hill-deep: #1b382e;
+  --hill-up: #33604f;
+  --ink: #1d3a2f;
+  --ink-soft: #456452;
+  --cream: #fffdf0;
+  --cream-soft: #c4dcb6;
+  --lime: #dcf0a0;
+  --ground: 56px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { height: 100%; background: var(--hill); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100%; font: 400 1rem/1.4 Signika, sans-serif; color: var(--cream); -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--lime); color: var(--ink); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.scene :focus-visible { outline-color: var(--hill); }
+[hidden] { display: none !important; }
+
+main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: 100dvh; }
+
+/* The Hojita stands on the hill; the hill goes on down and holds what you choose. */
+.scene { position: relative; overflow: hidden; background: var(--sky); color: var(--ink); }
+.scene::before, .scene::after { content: ''; position: absolute; border-radius: 50%; }
+.scene::before { left: 38%; width: 120%; height: 300px; bottom: -170px; background: var(--far); }
+.scene::after { left: 50%; width: max(150%, 620px); height: 320px; bottom: calc(var(--ground) + 14px - 320px); transform: translateX(-50%); background: var(--hill); }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: pointer; }
+.scene header { position: relative; z-index: 2; padding: max(16px, env(safe-area-inset-top)) 20px 0; pointer-events: none; }
+h1 { margin: 0; font: 700 1.75rem/1.1 Fraunces, serif; letter-spacing: -0.01em; }
+header p { margin: 4px 0 0; color: var(--ink-soft); }
+.trouble { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 90px; margin: 0 auto; max-width: 34ch; text-align: center; text-wrap: balance; }
+.random { position: absolute; z-index: 2; right: 8px; bottom: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: var(--cream); font-weight: 500; border-radius: 14px; }
+.random svg { width: 22px; height: 22px; fill: none; stroke: var(--lime); stroke-width: 1.8; transition: rotate .35s cubic-bezier(.2, .9, .3, 1); }
+.random .dots { fill: var(--lime); stroke: none; }
+.random:active svg { rotate: 90deg; }
+.scene .random:focus-visible { outline-color: var(--lime); }
+
+.panel { --side: max(16px, (100% - 720px) / 2); position: relative; min-width: 0; margin-top: -1px; background: var(--hill); padding: 5px 0 max(16px, env(safe-area-inset-bottom)); }
+.tabs, fieldset { position: relative; overflow-x: auto; scrollbar-width: none; padding: 0 var(--side); scroll-padding: 0 var(--side); }
+.tabs { display: flex; gap: 2px; }
+.tabs button { flex: none; min-height: 44px; padding: 0 12px; color: var(--cream-soft); border-radius: 14px; }
+.tabs button[aria-pressed='true'] { color: var(--cream); background: var(--hill-up); font-weight: 600; }
+
+fieldset { display: flex; gap: 12px; margin: 10px 0 12px; border: 0; min-width: 0; padding-block: 6px; }
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+fieldset label { position: relative; flex: 0 0 74px; min-width: 0; text-align: center; font-size: .875rem; line-height: 1.2; color: var(--cream-soft); cursor: pointer; touch-action: manipulation; }
+fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+fieldset canvas { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 9px; border-radius: 18px; background: var(--hill-up); transition: background .18s, translate .12s; }
+input:checked ~ canvas { background: var(--sky); box-shadow: 0 0 0 3px var(--hill), 0 0 0 6px var(--lime); }
+input:checked ~ span { color: var(--cream); font-weight: 600; }
+input:focus-visible ~ canvas { outline: 3px solid var(--lime); outline-offset: 2px; }
+input:active ~ canvas { translate: 0 2px; }
+.no-pictures fieldset canvas { display: none; }
+.no-pictures fieldset label { flex-basis: auto; padding: 12px 16px; border-radius: 14px; background: var(--hill-up); }
+
+.end { padding: 0 var(--side); }
+.copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 8px 8px 8px 20px; border-radius: 18px; background: var(--lime); color: var(--ink); font-weight: 600; font-size: 1.125rem; transition: background .18s, translate .12s; }
+.copy span { white-space: nowrap; }
+.copy code { min-width: 0; padding: 10px 12px; border-radius: 12px; background: #1d3a2f17; font: 500 1rem/1.4 Signika, sans-serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.copy:active { translate: 0 2px; }
+.copy.done { background: var(--cream); }
+.by-hand { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--lime); border-radius: 14px; background: var(--hill-deep); color: var(--cream); font: 500 1.125rem Signika, sans-serif; text-align: center; }
+.next { margin: 10px 0 0; color: var(--cream-soft); text-align: center; text-wrap: balance; }
+:disabled { opacity: .5; cursor: default; }
+
+/* The longest code there is still fits. */
+@media (max-width: 420px) {
+  .copy { gap: 8px; padding-left: 16px; font-size: 1rem; }
+  .copy code { padding: 10px 8px; font-size: .875rem; letter-spacing: 0; }
+}
+@media (hover: hover) {
+  .copy:hover:not(:disabled) { background: #e8f7ba; }
+  label:hover input:not(:checked) ~ canvas { background: #41735f; }
+  .random:hover, .tabs button:hover { background: var(--hill-up); }
+}
+@media (min-width: 760px) {
+  :root { --ground: 72px; }
+  .scene header { padding: 32px 40px 0; }
+  h1 { font-size: 2.5rem; }
+  header p { font-size: 1.125rem; }
+  .random { right: max(28px, (100% - 720px) / 2 - 12px); bottom: 4px; }
+  .panel { padding-bottom: 28px; }
+  .tabs { justify-content: space-between; }
+  .tabs button { padding: 0 14px; }
+  fieldset { gap: 12px; margin: 12px 0 18px; }
+  fieldset label { flex-basis: 110px; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

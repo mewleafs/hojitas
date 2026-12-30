@@ -1,5 +1,5 @@
-/** How it looks and what it costs: `?n=10` characters, `size` in pixels, `t` to stop at a moment, `bg` a colour, `stats=0`. */
-import { Life, readKit, Stage, Swing, type Actor } from './character/index.ts';
+/** How it looks and what it costs: `?n=10` characters, `size` in pixels, `t` to stop at a moment, `code` a choice (`random`: each one its own), `bg` a colour, `stats=0`. */
+import { Life, readCode, readKit, Stage, Swing, type Actor } from './character/index.ts';
 
 const q = new URLSearchParams(location.search);
 const n = Number(q.get('n') ?? 1);
@@ -25,7 +25,10 @@ const act = (i: number): Life => {
   l.wave().look().happy().idle();
   return l;
 };
-const cast: Actor[] = Array.from({ length: n }, (_, i) => ({ life: act(i), swing: new Swing(), t: 0 }));
+const code = q.get('code');
+const read = code ? readCode(code) : null;
+const chosen = () => (code === 'random' ? kit.slots.map((s) => Math.floor(Math.random() * s.options.length)) : read?.ok ? read.choice : []);
+const cast: Actor[] = Array.from({ length: n }, (_, i) => ({ life: act(i), swing: new Swing(), t: 0, choice: chosen() }));
 let start = performance.now();
 const work: number[] = [];
 const gaps: number[] = [];

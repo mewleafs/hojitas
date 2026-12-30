@@ -6,6 +6,10 @@ This repository has the page, the renderer that draws a Hojita in a browser (als
 
 ```
 pnpm install
-pnpm dev      # http://localhost:1440/bench.html?n=10 shows ten at once
+pnpm dev      # http://localhost:1440 is the page; /bench.html?n=10 shows ten at once
 pnpm test
 ```
+
+## The code
+
+`!hojita HJRN` in chat is a whole Hojita: a version letter, one letter for each choice, and two that notice a typo. It has no letters that are easily confused. A kit only ever adds parts at the end of its lists, so old codes keep working. The format is in `src/character/code.ts`, with examples for any other reader in `tests/codes.json`.
