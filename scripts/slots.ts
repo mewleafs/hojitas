@@ -101,7 +101,7 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'lashes', name: 'Pestañas' },
       { id: 'teary', name: 'Llorón' },
       { id: 'cheeky', name: 'Pícaro' },
-      { id: 'vampire', name: 'Vampirito', needs: { track: 'veteran', level: 4 } },
+      { id: 'vampire', name: 'Vampyrito', needs: { track: 'veteran', level: 4 } },
       { id: 'amazed', name: 'Asombrado' },
       { id: 'dizzy', name: 'Mareado', needs: { track: 'player', level: 2 } },
       { id: 'bunny', name: 'Conejito', needs: { track: 'lucky', level: 1 } },
