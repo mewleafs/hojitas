@@ -99,7 +99,7 @@ dialog input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border:
 dialog form button { min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; }
 dialog :focus-visible { outline-color: var(--hill); }
 #won-error { margin: 8px 0 0; min-height: 1.4em; color: #8a2f1f; }
-#photo-box { width: min(580px, calc(100vw - 32px)); background: var(--cream); }
+#photo-box { width: min(740px, calc(100vw - 32px)); background: var(--cream); }
 #photo { display: block; width: min(100%, 33dvh); aspect-ratio: 1; margin: 16px auto 0; border-radius: 18px; }
 /* Nothing behind it. */
 #photo.alone { background: repeating-conic-gradient(var(--cream) 0 25%, var(--sky) 0 50%) 0 0 / 24px 24px; }

@@ -352,7 +352,7 @@ else {
     new ResizeObserver(() => (alive!.top = head.clientHeight)).observe(head);
     alive.wear(guest ?? choice);
     thumbs = new Thumbs(kit);
-    photos = new PhotoBox(kit, thumbs);
+    photos = new PhotoBox(thumbs);
   } catch {
     trouble = 'noDraw';
     document.body.classList.add('no-pictures');

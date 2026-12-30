@@ -1,5 +1,5 @@
 /** A picture of a Hojita to keep: on the page's hill, or alone with nothing behind it. */
-import { Swing, type Kit, type Stage } from '../character/index.ts';
+import { Swing, type Stage } from '../character/index.ts';
 import { standing, type Stance } from './poses.ts';
 
 /** Pixels each side of the picture has. */
@@ -30,9 +30,9 @@ const sheet = (side: number) => {
   return canvas.getContext('2d')!;
 };
 
-export async function photo(stage: Stage, kit: Kit, choice: number[], stance: Stance, background: boolean): Promise<Blob> {
+export async function photo(stage: Stage, choice: number[], stance: Stance, background: boolean): Promise<Blob> {
   stage.canvas.width = stage.canvas.height = ROOM;
-  stage.draw([{ life: standing(kit, choice, stance), swing: new Swing(), t: 0, choice }], { body: BODY, ground: GROUND, left: ROOM / 2 / BODY });
+  stage.draw([{ life: standing(stance), swing: new Swing(), t: 0, choice }], { body: BODY, ground: GROUND, left: ROOM / 2 / BODY });
   const whole = sheet(ROOM);
   whole.drawImage(stage.canvas, 0, 0);
   const { left, top, w, h } = bounds(whole);

@@ -30,7 +30,7 @@ export class Thumbs {
 
   /** All of it, standing like that. */
   stand(to: HTMLCanvasElement, stance: Stance, choice: number[]) {
-    this.picture(to, standing(this.kit, choice, stance), choice, 0.52, this.middle(choice) + (stance.keys.z ?? 0) / 2);
+    this.picture(to, standing(stance), choice, 0.48, this.middle(choice) * (stance.keys.sq ?? 1) + (stance.keys.z ?? 0) / 2);
   }
 
   private places(choice: number[]) {

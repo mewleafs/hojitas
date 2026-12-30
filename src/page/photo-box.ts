@@ -1,5 +1,4 @@
 /** The box where they choose how their Hojita's picture is, see it and keep it. */
-import type { Kit } from '../character/index.ts';
 import { photo } from './photo.ts';
 import { STANCES } from './poses.ts';
 import type { Thumbs } from './thumbs.ts';
@@ -11,15 +10,13 @@ export class PhotoBox {
   private box = $<HTMLDialogElement>('#photo-box');
   private hill = $<HTMLInputElement>('#photo-hill');
   private thumbs: Thumbs;
-  private kit: Kit;
   private choice: number[] = [];
   private stance = 0;
   private url = '';
   /** The picture asked for last: one that comes later than a newer one is left out. */
   private asked = 0;
 
-  constructor(kit: Kit, thumbs: Thumbs) {
-    this.kit = kit;
+  constructor(thumbs: Thumbs) {
     this.thumbs = thumbs;
     $('#stances').append(
       ...STANCES.map((s, n) => {
@@ -58,7 +55,7 @@ export class PhotoBox {
     const background = this.hill.checked;
     let file: File | null = null;
     try {
-      file = new File([await photo(this.thumbs.stage, this.kit, this.choice, STANCES[this.stance], background)], background ? 'hojita.png' : 'hojita-sin-fondo.png', { type: 'image/png' });
+      file = new File([await photo(this.thumbs.stage, this.choice, STANCES[this.stance], background)], background ? 'hojita.png' : 'hojita-sin-fondo.png', { type: 'image/png' });
     } catch {
       // Told below.
     }
