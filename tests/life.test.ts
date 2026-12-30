@@ -26,7 +26,7 @@ test('the kit is whole: points, triangles and colours fit together', () => {
 });
 
 test('every mix fits: whole, light enough for ten at once, and with every face a move uses', () => {
-  const life = new Life().wave().look().happy().idle();
+  const life = new Life().wave().look().happy().dance().jump().spin().hug(1).idle();
   const faces = new Set<string>();
   for (let t = 0; t < life.t; t += 0.02) faces.add(life.faceAt(t));
   // Each option by itself on each body, and everything at once.
@@ -57,7 +57,7 @@ test('a hat lifts what grows, and a part on the first body stays where it was ma
 });
 
 test('keys are in order, so no move jumps', () => {
-  const life = new Life(-1).hopTo(3).wave().look().happy().idle().hopTo(-1);
+  const life = new Life(-1).hopTo(3).wave().look().happy().dance().jump().spin().hug(1).hug(-1).dance(3).idle().hopTo(-1);
   for (const c of Object.keys(REST) as (keyof typeof REST)[]) {
     let last = life.at(c, 0);
     const most = c === 'x' ? 0.05 : c === 'z' ? 0.06 : c === 'sq' ? 0.06 : 12;
@@ -68,6 +68,16 @@ test('keys are in order, so no move jumps', () => {
     }
   }
   assert.equal(life.at('x', life.t), -1);
+});
+
+test('every move ends as it began, so any other can follow', () => {
+  for (const move of ['wave', 'look', 'happy', 'dance', 'jump', 'spin', 'hug'] as const) {
+    const life = new Life(2);
+    if (move === 'hug') life.hug(-1);
+    else life[move]();
+    assert.deepEqual(life.pose(life.t), { ...REST, x: 2 }, move);
+    assert.equal(life.faceAt(life.t), 'calm', move);
+  }
 });
 
 test('the leaves stay on, also after a page slept for an hour', () => {

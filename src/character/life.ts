@@ -7,6 +7,8 @@ export type Channel = keyof typeof REST;
 export type Pose = Record<Channel, number>;
 type Keys = Partial<Pose>;
 const CHANNELS = Object.keys(REST) as Channel[];
+/** Seconds of a dance's step. */
+export const BEAT = 0.5;
 
 export class Life {
   private keys = Object.fromEntries(CHANNELS.map((c) => [c, [[0, REST[c]]]])) as unknown as Record<Channel, [number, number][]>;
@@ -87,6 +89,50 @@ export class Life {
     this.key(0.72, { aL: 62, aR: 62 }).key(1.0, { aL: 100, aR: 100 }).hop(1.08, 0.26);
     this.key(1.7, { aL: 60, aR: 60 }).key(2.03, { aL: 78, aR: 78, lean: 6 }).key(2.28, { lean: -5 }).key(2.58, { aL: 0, aR: 0, lean: 0 }).face(2.43, 'calm');
     return this.end(2.68);
+  }
+
+  /** Side to side with an arm up, half a second a step (`BEAT`). */
+  dance(steps = 8) {
+    this.face(0.1, 'happy').key(0, { lean: 0, yaw: 0, aL: 0, aR: 0, sq: 1, z: 0 });
+    for (let i = 0; i < steps; i++) {
+      const way = i % 2 ? 1 : -1;
+      const a = i * BEAT;
+      this.key(a + 0.12, { sq: 0.9, z: 0 }).key(a + 0.3, { sq: 1.06, z: 0.06, lean: 15 * way, yaw: 16 * way, aL: way > 0 ? 45 : 108, aR: way > 0 ? 108 : 45 });
+      this.key(a + 0.48, { sq: 1, z: 0 });
+    }
+    const e = steps * BEAT;
+    this.key(e, { lean: 15 * (steps % 2 ? -1 : 1), yaw: 16 * (steps % 2 ? -1 : 1) }).key(e + 0.3, { lean: 0, yaw: 0, aL: 0, aR: 0 }).face(e + 0.2, 'calm');
+    return this.end(e + BEAT);
+  }
+  /** Three jumps, each higher. */
+  jump() {
+    this.face(0.1, 'happy').key(0.05, { aL: 0, aR: 0 });
+    let a = 0;
+    for (const high of [0.25, 0.4, 0.62]) {
+      const long = 0.34 + high * 0.3;
+      this.key(a + 0.14, { aL: 20, aR: 20 }).key(a + 0.2 + long / 2, { aL: 105, aR: 105 }).hop(a, high, long, 0, 1, true);
+      a += long + 0.5;
+    }
+    this.key(a, { aL: 20, aR: 20 }).key(a + 0.3, { aL: 0, aR: 0 }).face(a + 0.15, 'calm');
+    return this.end(a + 0.35);
+  }
+  /** Round once in the air, and back the other way. */
+  spin() {
+    this.face(0.1, 'happy').key(0, { yaw: 0, aL: 0, aR: 0 });
+    for (const [a, from, to] of [[0, 0, 360], [1.25, 360, 0]]) {
+      this.key(a + 0.14, { yaw: from, aL: 15, aR: 15 }).key(a + 0.35, { aL: 80, aR: 80 }).key(a + 0.86, { yaw: to, aL: 80, aR: 80 }).key(a + 1.1, { aL: 0, aR: 0 });
+      this.hop(a, 0.34, 0.6, 0, 1, true);
+    }
+    return this.face(2.4, 'calm').end(2.5);
+  }
+  /** Close to whoever is on that side (1: the right), arms round them, swaying; and back. The other one does the same the other way. */
+  hug(way: 1 | -1, near = 0.12) {
+    const x = this.x;
+    const arms = { aL: 58, aR: 58, fL: 0, fR: 0, [way > 0 ? 'aL' : 'aR']: 82 };
+    this.face(0.3, 'happy').key(0, { x, yaw: 0, lean: 0, aL: 0, aR: 0, sq: 1 }).key(0.3, { yaw: 26 * way, aL: 85, aR: 85, x }).key(0.75, { x: x + near * way, lean: 9 * way, sq: 0.97, ...arms });
+    for (let i = 0; i < 4; i++) this.key(1.15 + i * 0.4, { lean: 9 * way + (i % 2 ? -5 : 5), sq: i % 2 ? 0.96 : 1.03 });
+    this.key(2.5, { x: x + near * way, yaw: 26 * way, lean: 9 * way, sq: 1, ...arms }).key(2.95, { x, yaw: 0, lean: 0, aL: 0, aR: 0 }).face(2.8, 'content').face(3.2, 'calm');
+    return this.end(3.25);
   }
 
   at(c: Channel, t: number): number {

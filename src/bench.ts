@@ -1,4 +1,4 @@
-/** How it looks and what it costs: `?n=10` characters, `size` in pixels, `t` to stop at a moment, `code` a choice (`random`: each one its own), `bg` a colour, `stats=0`. */
+/** How it looks and what it costs: `?n=10` characters, `size` in pixels, `t` to stop at a moment, `code` a choice (`random`: each one its own), `bg` a colour, `stats=0`, `move` one of dance, jump, spin or hug (two, beside each other). */
 import { Life, readCode, readKit, Stage, Swing, type Actor } from './character/index.ts';
 
 const q = new URLSearchParams(location.search);
@@ -18,7 +18,10 @@ canvas.width = innerWidth * dpr;
 canvas.height = innerHeight * dpr;
 const wide = innerWidth / size;
 
+const move = q.get('move');
 const act = (i: number): Life => {
+  if (move === 'hug') return new Life(wide / 2 + (i ? 0.45 : -0.45)).hug(i ? -1 : 1);
+  if (move === 'dance' || move === 'jump' || move === 'spin') return new Life((wide * (i + 0.5)) / n)[move]();
   const to = (wide * (i + 0.5)) / n;
   const l = new Life(q.has('t') ? to : -0.6);
   if (!q.has('t')) l.hopTo(to);
