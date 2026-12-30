@@ -1,5 +1,6 @@
 /** A picture of a Hojita to keep: on the page's hill, or alone with nothing behind it. */
-import { Life, Swing, type Stage } from '../character/index.ts';
+import { Swing, type Kit, type Stage } from '../character/index.ts';
+import { standing, type Stance } from './poses.ts';
 
 /** Pixels each side of the picture has. */
 const SIDE = 1080;
@@ -29,16 +30,18 @@ const sheet = (side: number) => {
   return canvas.getContext('2d')!;
 };
 
-export function photo(stage: Stage, choice: number[], background: boolean): Promise<Blob> {
+export async function photo(stage: Stage, kit: Kit, choice: number[], stance: Stance, background: boolean): Promise<Blob> {
   stage.canvas.width = stage.canvas.height = ROOM;
-  stage.draw([{ life: new Life(0), swing: new Swing(), t: 0, choice }], { body: BODY, ground: GROUND, left: ROOM / 2 / BODY });
+  stage.draw([{ life: standing(kit, choice, stance), swing: new Swing(), t: 0, choice }], { body: BODY, ground: GROUND, left: ROOM / 2 / BODY });
   const whole = sheet(ROOM);
   whole.drawImage(stage.canvas, 0, 0);
   const { left, top, w, h } = bounds(whole);
 
   const to = sheet(SIDE);
   const most = SIDE * (background ? 0.74 : 0.94);
-  const size = Math.min(most / w, most / h);
+  // How high it is over the hill.
+  const lift = background ? (stance.keys.z ?? 0) * BODY : 0;
+  const size = Math.min(most / w, most / (h + lift));
   let y = (SIDE - h * size) / 2;
   if (background) {
     const color = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name);
@@ -52,9 +55,16 @@ export function photo(stage: Stage, choice: number[], background: boolean): Prom
     to.fillRect(0, 0, SIDE, SIDE);
     hill('--far', 0.95, 0.68, 0.7, 0.4);
     hill('--hill', 0.5, 0.83, 1.1, 0.5);
-    y = SIDE * 0.88 - h * size;
+    if (lift) {
+      to.fillStyle = color('--hill-deep');
+      to.beginPath();
+      to.ellipse(SIDE / 2 + (ROOM / 2 - left - w / 2) * size, SIDE * 0.875, BODY * 0.24 * size, BODY * 0.045 * size, 0, 0, Math.PI * 2);
+      to.fill();
+    }
+    y = SIDE * 0.88 - (h + lift) * size;
   }
   to.imageSmoothingQuality = 'high';
   to.drawImage(whole.canvas, left, top, w, h, (SIDE - w * size) / 2, y, w * size, h * size);
-  return new Promise((ok, no) => to.canvas.toBlob((b) => (b ? ok(b) : no(new Error('no picture'))), 'image/png'));
+  // Not `toBlob`: browsers leave it for when they have nothing else to do, up to a second later.
+  return (await fetch(to.canvas.toDataURL('image/png'))).blob();
 }

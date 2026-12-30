@@ -1,6 +1,6 @@
 import { choose, fit, missing, readCode, readKit, writeCode, type Kit } from '../character/index.ts';
 import { Alive } from './alive.ts';
-import { photo } from './photo.ts';
+import { PhotoBox } from './photo-box.ts';
 import { Thumbs } from './thumbs.ts';
 import { hasLocked, readPasted } from './won.ts';
 import { WORDS } from './words.ts';
@@ -29,11 +29,11 @@ const keep = (key: string, v: string) => {
 let kit: Kit | null = null;
 let alive: Alive | null = null;
 let thumbs: Thumbs | null = null;
+let photos: PhotoBox | null = null;
 let choice: number[] = [];
 let open = 0;
 let trouble: 'noDraw' | 'noKit' | null = null;
 let copied: 'no' | 'yes' | 'byHand' | 'linkByHand' = 'no';
-let noPhoto = false;
 let calm = 0;
 let calmShare = 0;
 /** The level reached on each of the kit's tracks. */
@@ -155,7 +155,7 @@ function show() {
   $('#copy-label').textContent = guest ? t.mine : copied === 'yes' ? t.copied : t.copy;
   $('#share-label').textContent = t.share;
   $('#code').textContent = command();
-  $('#next').textContent = guest ? t.guest : noPhoto ? t.noPhoto : copied === 'yes' ? t.nextNow : copied === 'byHand' || copied === 'linkByHand' ? t[copied] : welcome ? t[welcome] : t.next;
+  $('#next').textContent = guest ? t.guest : copied === 'yes' ? t.nextNow : copied === 'byHand' || copied === 'linkByHand' ? t[copied] : welcome ? t[welcome] : t.next;
   const hand = $<HTMLInputElement>('#by-hand');
   hand.hidden = copied !== 'byHand' && copied !== 'linkByHand';
   hand.value = copied === 'linkByHand' ? link() : command();
@@ -169,7 +169,6 @@ function change(to: number[]) {
   if (!kit) return;
   choice = fit(kit, to);
   copied = 'no';
-  noPhoto = false;
   welcome = null;
   keep(KEEP, writeCode(choice));
   alive?.wear(choice);
@@ -234,7 +233,6 @@ const toClipboard = async (text: string) => {
 
 /** A link that shows this Hojita to anybody: the phone's own way to send it, or copied. */
 async function share() {
-  noPhoto = false;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try {
       return await navigator.share({ title: WORDS.shareTitle, url: link() });
@@ -256,34 +254,6 @@ function shareMenu(on: boolean) {
   $('#share').setAttribute('aria-expanded', String(on));
 }
 
-/** The picture in the box, until the next one. */
-let photoUrl = '';
-/** A picture to keep: saved at once with a mouse. On a phone it's shown first, as browsers inside apps often can't save a file. */
-async function takePhoto(background: boolean) {
-  if (!thumbs) return;
-  let file: File;
-  try {
-    file = new File([await photo(thumbs.stage, choice, background)], background ? 'hojita.png' : 'hojita-sin-fondo.png', { type: 'image/png' });
-  } catch {
-    noPhoto = true;
-    return show();
-  }
-  noPhoto = false;
-  show();
-  URL.revokeObjectURL(photoUrl);
-  photoUrl = URL.createObjectURL(file);
-  const save = $<HTMLAnchorElement>('#photo-save');
-  save.href = photoUrl;
-  save.download = file.name;
-  if (!matchMedia('(pointer: coarse)').matches) return save.click();
-  $<HTMLImageElement>('#photo').src = photoUrl;
-  const send = $('#photo-send');
-  send.hidden = !navigator.canShare?.({ files: [file] });
-  // Closing the phone's own box without sending it is fine.
-  send.onclick = () => void navigator.share({ files: [file] }).catch(() => {});
-  $<HTMLDialogElement>('#photo-box').showModal();
-}
-
 /** From somebody else's to their own. */
 function leave() {
   guest = null;
@@ -295,7 +265,6 @@ function leave() {
 
 async function copy() {
   if (guest) return leave();
-  noPhoto = false;
   clearTimeout(calm);
   if (await toClipboard(command())) {
     copied = 'yes';
@@ -312,7 +281,7 @@ async function copy() {
 }
 
 // A mouse's wheel only goes up and down; the rows go sideways.
-for (const row of [$('#tabs'), $('#options')])
+for (const row of [$('#tabs'), $('#options'), $('#stances')])
   row.addEventListener(
     'wheel',
     (e) => {
@@ -330,8 +299,7 @@ $('#options').addEventListener('scroll', () => told && tell(told), { passive: tr
 $('#random').onclick = random;
 $('#share').onclick = () => shareMenu($('#share-menu').hidden);
 $('#share-link').onclick = () => (shareMenu(false), void share());
-$('#photo-hill').onclick = () => (shareMenu(false), void takePhoto(true));
-$('#photo-alone').onclick = () => (shareMenu(false), void takePhoto(false));
+$('#share-photo').onclick = () => (shareMenu(false), photos?.open(choice));
 addEventListener('pointerdown', (e) => !(e.target as Element).closest('#share, #share-menu') && shareMenu(false));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || $('#share-menu').hidden) return;
@@ -339,10 +307,6 @@ addEventListener('keydown', (e) => {
   $('#share').focus();
 });
 addEventListener('hashchange', () => location.reload());
-$('#photo-close').onclick = () => $<HTMLDialogElement>('#photo-box').close();
-$('#photo-box').onclick = (e) => {
-  if (e.target === e.currentTarget) $<HTMLDialogElement>('#photo-box').close();
-};
 $('#won').onclick = () => openWon();
 $('#won-close').onclick = () => $<HTMLDialogElement>('#won-box').close();
 $('#won-box').onclick = (e) => {
@@ -388,6 +352,7 @@ else {
     new ResizeObserver(() => (alive!.top = head.clientHeight)).observe(head);
     alive.wear(guest ?? choice);
     thumbs = new Thumbs(kit);
+    photos = new PhotoBox(kit, thumbs);
   } catch {
     trouble = 'noDraw';
     document.body.classList.add('no-pictures');

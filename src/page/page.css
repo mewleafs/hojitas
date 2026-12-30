@@ -99,8 +99,22 @@ dialog input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border:
 dialog form button { min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; }
 dialog :focus-visible { outline-color: var(--hill); }
 #won-error { margin: 8px 0 0; min-height: 1.4em; color: #8a2f1f; }
-#photo { display: block; width: min(100%, 50dvh); margin: 16px auto 0; border-radius: 18px; }
-#photo-box p { text-align: center; }
+#photo-box { width: min(580px, calc(100vw - 32px)); background: var(--cream); }
+#photo { display: block; width: min(100%, 33dvh); aspect-ratio: 1; margin: 16px auto 0; border-radius: 18px; }
+/* Nothing behind it. */
+#photo.alone { background: repeating-conic-gradient(var(--cream) 0 25%, var(--sky) 0 50%) 0 0 / 24px 24px; }
+#photo-box p { margin: 10px 0 0; text-align: center; }
+#photo-error:empty { display: none; }
+#stances { gap: 10px; margin: 8px -24px 0; padding: 8px 24px; }
+#stances label { flex: 1 0 74px; color: var(--ink-soft); font-size: .875rem; font-weight: 400; }
+#stances input { min-height: 0; padding: 0; }
+#stances canvas { background: var(--sky); }
+#stances input:checked ~ canvas { background: var(--far); box-shadow: 0 0 0 3px var(--hill); }
+#stances input:checked ~ span { color: var(--ink); }
+#stances input:focus-visible ~ canvas { outline-color: var(--hill); outline-offset: 5px; }
+.switch { display: flex; align-items: center; justify-content: center; gap: 10px; width: max-content; min-height: 44px; margin: 0 auto 6px; font-weight: 500; cursor: pointer; }
+.switch input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--hill); cursor: pointer; }
+@media (pointer: fine) { .hold { display: none; } }
 .photo-do { display: flex; gap: 8px; }
 .photo-do > * { flex: 1; display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; text-decoration: none; }
 .close { display: block; min-height: 44px; margin: 4px auto -8px; padding: 0 20px; border-radius: 14px; font-weight: 500; }
@@ -115,7 +129,8 @@ dialog :focus-visible { outline-color: var(--hill); }
   fieldset { scrollbar-width: thin; scrollbar-color: var(--hill-up) transparent; }
   .share:hover, .share-menu button:hover { background: #24483c1a; }
   .copy:hover:not(:disabled) { background: #e8f7ba; }
-  label:not(.shut):hover input:not(:checked) ~ canvas { background: #41735f; }
+  #options label:not(.shut):hover input:not(:checked) ~ canvas { background: #41735f; }
+  #stances label:hover input:not(:checked) ~ canvas { background: #dde9c4; }
   .on-hill:hover, .tabs button:hover { background: var(--hill-up); }
 }
 @media (min-width: 760px) {

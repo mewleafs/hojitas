@@ -1,5 +1,6 @@
 /** Small pictures of the options, each one the viewer's own Hojita with that part on. */
 import { fit, Life, Stage, Swing, type Kit } from '../character/index.ts';
+import { standing, type Stance } from './poses.ts';
 
 /** How close each slot is looked at: how much of the picture's height a body is, and where it looks, from the slot's own place. The rest is shown whole. */
 const CLOSE: Record<string, { body: number; up: number }> = {
@@ -21,19 +22,38 @@ export class Thumbs {
   }
 
   draw(to: HTMLCanvasElement, slot: number, choice: number[]) {
-    const { stage, kit } = this;
+    const places = this.places(choice);
+    const id = this.kit.slots[slot].id;
+    const near = CLOSE[id];
+    this.picture(to, this.life, choice, near?.body ?? 0.55, near ? places[id].at[2] + near.up : this.middle(choice));
+  }
+
+  /** All of it, standing like that. */
+  stand(to: HTMLCanvasElement, stance: Stance, choice: number[]) {
+    this.picture(to, standing(this.kit, choice, stance), choice, 0.52, this.middle(choice) + (stance.keys.z ?? 0) / 2);
+  }
+
+  private places(choice: number[]) {
+    const { kit } = this;
+    const at = kit.slots.findIndex((s) => s.options[0].part?.outline);
+    return kit.slots[at].options[fit(kit, choice)[at]].part!.places!;
+  }
+
+  /** Of the body and what grows on it. */
+  private middle(choice: number[]) {
+    const { growth } = this.places(choice);
+    return (growth.at[2] + 0.6 * growth.size) / 2;
+  }
+
+  /** A body is so much of the picture's height; `middle` is how far above its feet the picture's middle is. */
+  private picture(to: HTMLCanvasElement, life: Life, choice: number[], size: number, middle: number) {
+    const { stage } = this;
     const px = Math.round(to.clientWidth * Math.min(devicePixelRatio || 1, 3));
     if (!px) return;
     const canvas = stage.canvas;
-    if (canvas.width !== px) canvas.width = canvas.height = px;
-    const at = kit.slots.findIndex((s) => s.options[0].part?.outline);
-    const places = kit.slots[at].options[fit(kit, choice)[at]].part!.places!;
-    const id = kit.slots[slot].id;
-    const near = CLOSE[id];
-    // Whole: the body and what grows on it, in the middle.
-    const middle = near ? places[id].at[2] + near.up : (places.growth.at[2] + 0.6 * places.growth.size) / 2;
-    const body = px * (near?.body ?? 0.55);
-    stage.draw([{ life: this.life, swing: new Swing(), t: 0, choice }], { body, ground: px / 2 - middle * body, left: px / 2 / body });
+    if (canvas.width !== px || canvas.height !== px) canvas.width = canvas.height = px;
+    const body = px * size;
+    stage.draw([{ life, swing: new Swing(), t: 0, choice }], { body, ground: px / 2 - middle * body, left: px / 2 / body });
     to.width = to.height = px;
     to.getContext('2d')!.drawImage(canvas, 0, 0);
   }
