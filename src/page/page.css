@@ -93,6 +93,7 @@ dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
 dialog::backdrop { background: #12261fb3; }
 dialog h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
 dialog p { margin: 14px 0; }
+dialog p a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 dialog label { font-weight: 600; }
 dialog form div { display: flex; gap: 8px; margin-top: 6px; }
 dialog input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid var(--hill-up); border-radius: 14px; background: var(--cream); color: var(--ink); font: 500 1.125rem Signika, sans-serif; }
