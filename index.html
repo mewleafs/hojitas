@@ -18,11 +18,15 @@
           <h1>Haz tu Hojita</h1>
           <p>Saldrá en el stream de Mewleafs.</p>
         </header>
+        <button type="button" class="share" id="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.8M7.8 7.6 12 3.4l4.2 4.2M7 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-1" /></svg>
+          <span id="share-label" role="status"></span>
+        </button>
         <canvas id="hojita" role="img"></canvas>
         <p class="trouble" id="trouble" role="alert" hidden></p>
         <button type="button" class="on-hill won" id="won" aria-haspopup="dialog" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5V7.8a4 4 0 0 1 7.6-1.7" /></svg>
-          Lo que he ganado
+          Desbloquear partes
         </button>
         <button type="button" class="on-hill random" id="random">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><g class="dots"><circle cx="8.3" cy="8.3" r="1.5" /><circle cx="15.7" cy="8.3" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="8.3" cy="15.7" r="1.5" /><circle cx="15.7" cy="15.7" r="1.5" /></g></svg>
@@ -39,13 +43,13 @@
         </div>
       </section>
     </main>
+    <div class="tip" id="tip" aria-hidden="true" hidden><b></b><span></span></div>
     <dialog id="won-box" aria-labelledby="won-title">
-      <h2 id="won-title">Partes por ganar</h2>
-      <ul id="needs"></ul>
-      <p>Escribe <b>!hojita</b> en el chat de Twitch de Mewleafs: el bot te da un enlace y un código con lo que has ganado. Solo cuenta lo que haces en Twitch.</p>
+      <h2 id="won-title">Desbloquear partes</h2>
+      <p>Escribe <b>!hojita</b> en el chat de Twitch de Mewleafs: el bot te da un enlace y un código con lo que has desbloqueado. Solo cuenta lo que haces en Twitch.</p>
       <form id="won-form">
         <label for="won-code">Pega aquí tu código</label>
-        <div><input id="won-code" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="submit">Abrir</button></div>
+        <div><input id="won-code" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="submit">Desbloquear</button></div>
         <p id="won-error" role="alert"></p>
       </form>
       <button type="button" id="won-close">Cerrar</button>

@@ -4,16 +4,22 @@ import { readCode, readWon, type Kit } from '../character/index.ts';
 /** Opens everything on this page, to show it off. On stream it wins nothing. */
 const ALL = 'TODAS';
 
-/** The levels in what was pasted (the code, the link or the bot's whole message), `hojita` for a Hojita's own code, or null. */
-export function levelsIn(kit: Kit, text: string): number[] | 'hojita' | null {
-  let hojita = false;
-  for (const word of [text.match(/[?&]u=([^&#\s]+)/)?.[1] ?? '', ...text.split(/\s+/)]) {
-    if (word.toUpperCase() === ALL) return (kit.tracks ?? []).map(() => Infinity);
-    const won = readWon(word);
-    if (won) return won;
-    hojita ||= readCode(word).ok;
+export interface Pasted {
+  won?: { levels: number[]; code: string };
+  /** A Hojita to go on changing: `H…`, the same code that puts it on stream. */
+  look?: number[];
+}
+
+/** What was pasted says (a code, the link or the bot's whole message), or null. */
+export function readPasted(kit: Kit, text: string): Pasted | null {
+  const out: Pasted = {};
+  for (const word of [...[...text.matchAll(/[?&][uh]=([^&#\s]+)/g)].map((m) => m[1]), ...text.split(/\s+/)]) {
+    const levels = word.toUpperCase() === ALL ? (kit.tracks ?? []).map(() => Infinity) : readWon(word);
+    const look = readCode(word);
+    if (levels) out.won ??= { levels, code: word };
+    else if (look.ok) out.look ??= look.choice;
   }
-  return hojita ? 'hojita' : null;
+  return out.won || out.look ? out : null;
 }
 
 export const hasLocked = (kit: Kit) => kit.slots.some((s) => s.options.some((o) => o.needs));

@@ -36,6 +36,11 @@ main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: 1
 h1 { margin: 0; font: 700 1.75rem/1.1 Fraunces, serif; letter-spacing: -0.01em; }
 header p { margin: 4px 0 0; color: var(--ink-soft); }
 .trouble { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 90px; margin: 0 auto; max-width: 34ch; text-align: center; text-wrap: balance; }
+.share { position: absolute; z-index: 3; top: max(8px, env(safe-area-inset-top)); right: 8px; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 14px; font-weight: 500; }
+.share svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Somebody else's Hojita, from their link: only to look at. */
+.guest :is(.tabs, fieldset, .on-hill, .share, .copy code) { display: none; }
+.guest .copy { justify-content: center; margin-top: 18px; padding: 8px 20px; }
 .on-hill { position: absolute; z-index: 2; bottom: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: var(--cream); font-weight: 500; border-radius: 14px; }
 .on-hill svg { width: 22px; height: 22px; fill: none; stroke: var(--lime); stroke-width: 1.8; transition: rotate .35s cubic-bezier(.2, .9, .3, 1); }
 .random { right: 8px; }
@@ -62,8 +67,14 @@ input:active ~ canvas { translate: 0 2px; }
 .no-pictures fieldset canvas { display: none; }
 .no-pictures fieldset label { flex-basis: auto; padding: 12px 16px; border-radius: 14px; background: var(--hill-up); }
 
-.lock { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--hill-deep); fill: var(--lime); stroke: var(--lime); stroke-width: 2.4; pointer-events: none; }
+/* Not theirs yet: gray and dim. */
+.shut canvas { filter: grayscale(1) brightness(.72); opacity: .6; }
+.lock { position: absolute; top: -5px; right: -5px; width: 32px; height: 32px; padding: 6px; border: 3px solid var(--hill); border-radius: 50%; background: var(--lime); fill: var(--ink); stroke: var(--ink); stroke-width: 2.6; pointer-events: none; }
 .lock path { fill: none; }
+.tip { position: fixed; z-index: 5; width: max-content; max-width: min(270px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 16px; background: var(--cream); color: var(--ink); box-shadow: 0 6px 20px #12261f66; text-align: center; text-wrap: balance; line-height: 1.3; pointer-events: none; }
+.tip b { display: block; font-weight: 600; }
+.tip span { display: block; margin-top: 4px; font-size: .875rem; color: var(--ink-soft); }
+.tip::after { content: ''; position: absolute; left: var(--tail); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 0 0 4px; background: inherit; rotate: 45deg; }
 fieldset label i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .end { padding: 0 var(--side); }
@@ -72,8 +83,6 @@ fieldset label i { position: absolute; width: 1px; height: 1px; overflow: hidden
 .copy code { min-width: 0; padding: 10px 12px; border-radius: 12px; background: #1d3a2f17; font: 500 1rem/1.4 Signika, sans-serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .copy:active { translate: 0 2px; }
 .copy.done { background: var(--cream); }
-.copy.locked { background: var(--hill-up); color: var(--cream); }
-.copy.locked code { background: var(--hill-deep); }
 .by-hand { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--lime); border-radius: 14px; background: var(--hill-deep); color: var(--cream); font: 500 1.125rem Signika, sans-serif; text-align: center; }
 .next { margin: 10px 0 0; color: var(--cream-soft); text-align: center; text-wrap: balance; }
 
@@ -81,9 +90,6 @@ dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
 dialog::backdrop { background: #12261fb3; }
 dialog h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
 dialog p { margin: 14px 0; }
-dialog ul { margin: 14px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-dialog ul:empty { display: none; }
-dialog li { padding: 12px 14px; border-radius: 14px; background: var(--cream); }
 dialog label { font-weight: 600; }
 dialog form div { display: flex; gap: 8px; margin-top: 6px; }
 dialog input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid var(--hill-up); border-radius: 14px; background: var(--cream); color: var(--ink); font: 500 1.125rem Signika, sans-serif; }
@@ -100,13 +106,15 @@ dialog :focus-visible { outline-color: var(--hill); }
 }
 @media (hover: hover) {
   fieldset { scrollbar-width: thin; scrollbar-color: var(--hill-up) transparent; }
-  .copy:hover:not(:disabled, .locked) { background: #e8f7ba; }
-  label:hover input:not(:checked) ~ canvas { background: #41735f; }
+  .share:hover { background: #24483c1a; }
+  .copy:hover:not(:disabled) { background: #e8f7ba; }
+  label:not(.shut):hover input:not(:checked) ~ canvas { background: #41735f; }
   .on-hill:hover, .tabs button:hover { background: var(--hill-up); }
 }
 @media (min-width: 760px) {
   :root { --ground: 72px; }
   .scene header { padding: 32px 40px 0; }
+  .share { top: 28px; right: 28px; }
   h1 { font-size: 2.5rem; }
   header p { font-size: 1.125rem; }
   .on-hill { bottom: 4px; }

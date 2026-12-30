@@ -14,19 +14,20 @@ export interface Choice {
   needs?: { track: string; level: number };
 }
 /**
- * What parts are won with: Leafs Live's achievements, by its keys, named as it names them in chat
- * (its SPEC §6.35 has what each level takes). A code holds places in this list too: new ones go last.
+ * What parts are won with: Leafs Live's achievements, by its keys, named as it names them in chat.
+ * `counts` is what each level takes there (its SPEC §6.35; its tests check it's the same), and
+ * `todo` says it, for one and for more. A code holds places in this list too: new ones go last.
  */
 export const TRACKS = [
-  { id: 'chatter', name: 'Conversador', how: 'escribiendo en el chat' },
-  { id: 'loyal', name: 'Fiel', how: 'viniendo a los streams' },
-  { id: 'streak', name: 'Racha', how: 'viniendo a varios streams seguidos' },
-  { id: 'player', name: 'Jugador', how: 'participando en los juegos, encuestas y sorteos del chat' },
-  { id: 'supporter', name: 'Apoyo', how: 'apoyando con subs o bits' },
-  { id: 'veteran', name: 'Veterano', how: 'viniendo mes tras mes' },
-  { id: 'earlyBird', name: 'Madrugador', how: 'quedando entre los tres primeros en las carreras del chat' },
-  { id: 'lucky', name: 'Suertudo', how: 'ganando sorteos' },
-  { id: 'stamps', name: 'Sellos VIP', how: 'juntando sellos VIP' },
+  { id: 'chatter', name: 'Conversador', todo: ['Escribe un mensaje en el chat', 'Escribe {n} mensajes en el chat'], counts: [1, 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000] },
+  { id: 'loyal', name: 'Fiel', todo: ['Ven a un stream', 'Ven a {n} streams'], counts: [1, 3, 5, 10, 25, 50, 75, 100, 150, 200] },
+  { id: 'streak', name: 'Racha', todo: ['Ven a un stream', 'Ven a {n} streams seguidos'], counts: [2, 3, 5, 7, 10, 15, 20, 30, 40, 50] },
+  { id: 'player', name: 'Jugador', todo: ['Participa en un juego, encuesta o sorteo del chat', 'Participa {n} veces en los juegos, encuestas o sorteos del chat'], counts: [1, 5, 10, 25, 50, 75, 100, 150, 200, 300] },
+  { id: 'supporter', name: 'Apoyo', todo: ['Apoya una vez con una sub o bits', 'Apoya {n} veces con subs o bits'], counts: [1, 3, 5, 10, 25, 50, 75, 100, 150, 200] },
+  { id: 'veteran', name: 'Veterano', todo: ['Ven a un stream', 'Ven a streams en {n} meses distintos'], counts: [1, 2, 3, 6, 9, 12, 18, 24, 36, 48] },
+  { id: 'earlyBird', name: 'Madrugador', todo: ['Queda entre los 3 primeros en una carrera del chat', 'Queda {n} veces entre los 3 primeros en las carreras del chat'], counts: [1, 3, 5, 10, 15, 25, 40, 60, 80, 100] },
+  { id: 'lucky', name: 'Suertudo', todo: ['Gana un sorteo', 'Gana {n} sorteos'], counts: [1, 2, 3, 5, 7, 10, 15, 20, 30, 50] },
+  { id: 'stamps', name: 'Sellos VIP', todo: ['Junta un sello VIP', 'Junta {n} sellos VIP'], counts: [1, 5, 10, 20, 30, 50, 75, 100, 150, 200] },
 ];
 /** `nothing`: its first option is to wear nothing there. `on`: what its parts stand on. */
 export const SLOTS: { id: string; name: string; nothing?: true; on?: string; options: Choice[] }[] = [

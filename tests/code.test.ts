@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { readCode, readWon, writeCode, writeWon } from '../src/character/code.ts';
 import { readKit } from '../src/character/kit.ts';
 import { basesOf, choose, fit, missing } from '../src/character/parts.ts';
-import { levelsIn } from '../src/page/won.ts';
+import { readPasted } from '../src/page/won.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const kit = readKit(json('../public/hojita.kit.json'))!;
@@ -14,6 +14,7 @@ const shared = json('codes.json') as {
   bad: { text: string; why: string }[];
   won: { code: string; levels: number[] }[];
   tracks: string[];
+  counts: Record<string, number[]>;
   free: Record<string, string[]>;
   options: Record<string, string[]>;
 };
@@ -56,6 +57,7 @@ test('the kit only ever added options, so the codes out there mean the same', ()
 
 test('what is won keeps its place too, and nothing that was free is locked', () => {
   assert.deepEqual(kit.tracks!.map((t) => t.id), shared.tracks, 'add new tracks to codes.json, at the end');
+  assert.deepEqual(Object.fromEntries(kit.tracks!.map((t) => [t.id, t.counts])), shared.counts, 'what levels take is checked in Leafs Live from codes.json');
   for (const s of kit.slots)
     s.options.forEach((o, i) => {
       if (!i || shared.free[s.id]?.includes(o.id)) assert.equal(o.needs, undefined, `${s.id} ${o.id}`);
@@ -68,15 +70,21 @@ test('locked parts open with the level they need', () => {
   const slots = kit.slots.map((s) => (s.id === 'hat' ? { ...s, options: s.options.map((o, i) => (i ? { ...o, needs: { track: 'streak', level: 3 } } : o)) } : s));
   const k = { ...kit, slots };
   const hat = [0, 0, 0, 1];
+  const levels = (text: string) => readPasted(k, text)?.won?.levels;
   assert.deepEqual(missing(k, hat, []).map((m) => [m.option.id, m.track.id, m.level, m.reached]), [['acorn', 'streak', 3, 0]]);
   assert.equal(missing(k, hat, [9, 9, 2])[0].reached, 2);
   assert.deepEqual(missing(k, hat, [0, 0, 3]), []);
   assert.deepEqual(missing(k, [1], []), []);
-  assert.deepEqual(levelsIn(k, '@ana tu código es PCCF54: pégalo en https://a.example/hojitas/ o entra aquí: https://a.example/hojitas/?u=PCCF54'), [0, 0, 3]);
-  assert.deepEqual(levelsIn(k, 'pccf54'), [0, 0, 3]);
-  assert.deepEqual(missing(k, hat, levelsIn(k, 'todas') as number[]), []);
-  assert.equal(levelsIn(k, '!hojita HJRN'), 'hojita');
-  assert.equal(levelsIn(k, 'hola'), null);
+  assert.deepEqual(levels('@ana tu código es PCCF54: pégalo en https://a.example/hojitas/ o entra aquí: https://a.example/hojitas/?u=PCCF54'), [0, 0, 3]);
+  assert.deepEqual(levels('pccf54'), [0, 0, 3]);
+  assert.deepEqual(missing(k, hat, levels('todas')!), []);
+  assert.deepEqual(readPasted(k, '!hojita HJRN'), { look: [5] });
+  // The bot's whole message and its link have both.
+  const both = { won: { levels: [0, 0, 3], code: 'PCCF54' }, look: [5] };
+  assert.deepEqual(readPasted(k, '@ana tu código es PCCF54 . Tu personaje ahora: !hojita HJRN'), both);
+  assert.deepEqual(readPasted(k, '?u=PCCF54&h=HJRN'), both);
+  assert.deepEqual(readPasted(k, 'https://a.example/hojitas/?u=PCCF54&h=HJRN'), both);
+  assert.equal(readPasted(k, 'hola'), null);
 });
 
 test('a part this kit does not have is the first one, and slots it does not know are left out', () => {

@@ -102,8 +102,10 @@ export interface Need {
 export interface Track {
   id: string;
   name: string;
-  /** How levels are won, in a few words. */
-  how: string;
+  /** What to do for a level: for a count of one, and for more, with `{n}`. */
+  todo: string[];
+  /** The count each level takes. */
+  counts: number[];
 }
 
 /** Something about the character that can be chosen. The first option is what everyone begins with. New slots go last. */
