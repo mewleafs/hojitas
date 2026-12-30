@@ -86,6 +86,22 @@ export interface Option {
   name: string;
   colors?: Record<Base, string>;
   part?: Part;
+  /** What a viewer has to win first; without it everyone has it. */
+  needs?: Need;
+}
+
+/** A level of one of the kit's tracks. */
+export interface Need {
+  track: string;
+  level: number;
+}
+
+/** Something viewers win levels in, counted by the stream's app. Codes hold their places in the list: new ones go last. */
+export interface Track {
+  id: string;
+  name: string;
+  /** How levels are won, in a few words. */
+  how: string;
 }
 
 /** Something about the character that can be chosen. The first option is what everyone begins with. New slots go last. */
@@ -114,6 +130,7 @@ export interface Kit {
   paints: Row[];
   meshes: PackedMesh[];
   slots: Slot[];
+  tracks?: Track[];
   /** What viewers type in chat before their code, without the `!`. */
   command?: string;
   /** Where they make their own. */

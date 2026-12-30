@@ -6,6 +6,9 @@
  *     |    one for each slot, in the kit's order; the last ones are left out while they are the first option
  *     version
  *
+ * A second kind says what a viewer has won: the level they reached on each of the kit's tracks, in
+ * the same letters, with `P` where the version goes. Chat gives it, and the page reads it.
+ *
  * Old codes keep working because a kit only ever adds: new slots after the others, new options at
  * the end of a slot. Leafs Live reads the same codes in Rust; `tests/codes.json` keeps both alike.
  */
@@ -14,6 +17,8 @@
 const LETTERS = 'CHDFGJKMNPRTWXY23456789';
 const N = LETTERS.length;
 const VERSION = 1;
+/** `P`: what a viewer has won. */
+const WON = 9;
 /** What all characters add up to. Not 0, or one more `C` at the end would go unnoticed. */
 const SUM = 1;
 /** This one says "and more": the option is 22 further on, in the next character. */
@@ -21,10 +26,14 @@ const MORE = N - 1;
 /** Past it two places would weigh the same in the check. */
 const LONGEST = N;
 
-export type Read = { ok: true; choice: number[] } | { ok: false; why: 'typo' | 'newer' };
+export type Read = { ok: true; choice: number[] } | { ok: false; why: 'typo' | 'newer' | 'won' };
 
-export function writeCode(choice: readonly number[]): string {
-  const d = [VERSION];
+export const writeCode = (choice: readonly number[]): string => write(VERSION, choice);
+/** `levels`: the one reached on each of the kit's tracks. */
+export const writeWon = (levels: readonly number[]): string => write(WON, levels);
+
+function write(kind: number, choice: readonly number[]): string {
+  const d = [kind];
   let end = choice.length;
   while (end && choice[end - 1] === 0) end--;
   for (let v of choice.slice(0, end)) {
@@ -41,13 +50,23 @@ export function writeCode(choice: readonly number[]): string {
 
 /** Small letters, spaces, dashes and whatever a chat program adds don't matter. */
 export function readCode(text: string): Read {
-  const typo: Read = { ok: false, why: 'typo' };
+  const r = read(text);
+  if (!r) return { ok: false, why: 'typo' };
+  return r.kind === VERSION ? { ok: true, choice: r.list } : { ok: false, why: r.kind === WON ? 'won' : 'newer' };
+}
+
+/** The level reached on each of the kit's tracks, or null when it isn't that kind of code. */
+export function readWon(text: string): number[] | null {
+  const r = read(text);
+  return r?.kind === WON ? r.list : null;
+}
+
+function read(text: string): { kind: number; list: number[] } | null {
   const d = [...text.toUpperCase()].filter((c) => /[A-Z0-9]/.test(c)).map((c) => LETTERS.indexOf(c));
-  if (d.length < 3 || d.length > LONGEST || d.includes(-1)) return typo;
+  if (d.length < 3 || d.length > LONGEST || d.includes(-1)) return null;
   const sum = d.reduce((s, v) => s + v, 0);
   const places = d.reduce((s, v, i) => s + v * (d.length - 1 - i), 0);
-  if (sum % N !== SUM || places % N) return typo;
-  if (d[0] !== VERSION) return d[0] ? { ok: false, why: 'newer' } : typo;
+  if (sum % N !== SUM || places % N || !d[0]) return null;
   const choice: number[] = [];
   let more = 0;
   for (const v of d.slice(1, -2)) {
@@ -57,7 +76,8 @@ export function readCode(text: string): Read {
       more = 0;
     }
   }
-  if (more) return typo;
+  // Another version may write the rest in its own way.
+  if (more && (d[0] === VERSION || d[0] === WON)) return null;
   while (choice.at(-1) === 0) choice.pop();
-  return { ok: true, choice };
+  return { kind: d[0], list: choice };
 }

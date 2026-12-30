@@ -37,9 +37,19 @@
     {"text":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH","why":"typo"},
     {"text":"ñandú","why":"typo"},
     {"text":"🌱","why":"typo"},
+    {"text":"PGFD5T","why":"won"},
     {"text":"DGPP","why":"newer"},
     {"text":"FHDF2C","why":"newer"}
   ],
+  "won": [
+    {"code":"PJR","levels":[]},
+    {"code":"PH47","levels":[1]},
+    {"code":"PGFD5T","levels":[4,3,2]},
+    {"code":"PCCF54","levels":[0,0,3]},
+    {"code":"PRRRRRRRRRJW","levels":[10,10,10,10,10,10,10,10,10]},
+    {"code":"PJGFGHFCCDYD","levels":[5,4,3,4,1,3,0,0,2]}
+  ],
+  "tracks": ["chatter", "loyal", "streak", "player", "supporter", "veteran", "earlyBird", "lucky", "stamps"],
   "options": {
     "color": ["sprout", "blossom", "sun", "maple", "dew", "lilac"],
     "body": ["sprout", "mochi", "drop", "round", "bean"],

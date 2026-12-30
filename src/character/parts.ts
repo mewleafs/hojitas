@@ -1,5 +1,5 @@
 /** What a viewer chose, on a kit: an option's number for each slot. */
-import type { Base, Kit, Option, Tint } from './kit.ts';
+import type { Base, Kit, Option, Tint, Track } from './kit.ts';
 
 /** The same choice with only what this kit has and what goes together: anything else is the slot's first option. */
 export function fit(kit: Kit, choice: readonly number[]): number[] {
@@ -14,6 +14,15 @@ export function fit(kit: Kit, choice: readonly number[]): number[] {
 export function choose(kit: Kit, choice: readonly number[], slot: number, option: number): number[] {
   const picked = kit.slots[slot].options[option];
   return fit(kit, kit.slots.map((s, i) => (i === slot ? option : picked && clash(picked, s.options[choice[i]]) ? 0 : choice[i] ?? 0)));
+}
+
+/** What `choice` has that whoever reached `levels` (one for each of the kit's tracks) still has to win. */
+export function missing(kit: Kit, choice: readonly number[], levels: readonly number[]): { option: Option; track: Track; level: number; reached: number }[] {
+  return kit.slots.flatMap((s, i) => {
+    const option = s.options[choice[i]];
+    const at = option?.needs ? (kit.tracks ?? []).findIndex((t) => t.id === option.needs!.track) : -1;
+    return option?.needs && at >= 0 && (levels[at] ?? 0) < option.needs.level ? [{ option, track: kit.tracks![at], level: option.needs.level, reached: levels[at] ?? 0 }] : [];
+  });
 }
 
 const clash = (a: Option | undefined, b: Option | undefined) => !!a && !!b && (!!a.part?.no?.includes(b.id) || !!b.part?.no?.includes(a.id));

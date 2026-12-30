@@ -1,23 +1,25 @@
-import { choose, fit, readCode, readKit, writeCode, type Kit } from '../character/index.ts';
+import { choose, fit, missing, readCode, readKit, writeCode, type Kit } from '../character/index.ts';
 import { Alive } from './alive.ts';
 import { Thumbs } from './thumbs.ts';
+import { hasLocked, levelsIn } from './won.ts';
 import { WORDS } from './words.ts';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const canvas = $<HTMLCanvasElement>('#hojita');
 const KEEP = 'hojita';
+const KEEP_WON = 'hojita-won';
 
 /** A page inside an app may not be allowed to keep anything. */
-const kept = () => {
+const kept = (key: string) => {
   try {
-    return localStorage.getItem(KEEP);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 };
-const keep = (v: string) => {
+const keep = (key: string, v: string) => {
   try {
-    localStorage.setItem(KEEP, v);
+    localStorage.setItem(key, v);
   } catch {
     // It works the same, only without remembering.
   }
@@ -31,12 +33,19 @@ let open = 0;
 let trouble: 'noDraw' | 'noKit' | null = null;
 let copied: 'no' | 'yes' | 'byHand' = 'no';
 let calm = 0;
+/** The level reached on each of the kit's tracks. */
+let levels: number[] = [];
+/** They just came with what they won. */
+let welcome = false;
+
+const locked = (to = choice) => (kit ? missing(kit, to, levels) : []);
+const fill = (text: string, words: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(words[k]));
 
 const command = () => `!${kit?.command ?? 'hojita'} ${writeCode(choice)}`;
 
 /** The choice in the address (`#HJRN`), or the one made here last time. */
 function begin(k: Kit): number[] {
-  for (const text of [location.hash.slice(1), kept()]) {
+  for (const text of [location.hash.slice(1), kept(KEEP)]) {
     const read = text ? readCode(text) : null;
     if (read?.ok) return fit(k, read.choice);
   }
@@ -81,6 +90,13 @@ function drawOptions() {
       const name = document.createElement('span');
       name.textContent = o.name;
       label.append(input, picture, name);
+      const [need] = o.needs ? missing(kit!, kit!.slots.map((_, i) => (i === open ? n : 0)), levels) : [];
+      if (need) {
+        label.append($<HTMLTemplateElement>('#lock').content.cloneNode(true));
+        const how = document.createElement('i');
+        how.textContent = fill(WORDS.locked, { track: need.track.name, level: need.level });
+        label.append(how);
+      }
       return label;
     }),
   );
@@ -95,10 +111,23 @@ function drawPictures() {
 
 function show() {
   const t = WORDS;
-  $('#code').textContent = command();
+  const needs = locked();
+  $('#won').hidden = !kit || !hasLocked(kit);
   $('#copy').classList.toggle('done', copied === 'yes');
-  $('#copy-label').textContent = copied === 'yes' ? t.copied : t.copy;
-  $('#next').textContent = copied === 'yes' ? t.nextNow : copied === 'byHand' ? t.byHand : t.next;
+  $('#copy').classList.toggle('locked', !!needs.length);
+  $('#copy-label').textContent = needs.length ? (needs.length > 1 ? fill(t.toWinMany, { n: needs.length }) : t.toWin) : copied === 'yes' ? t.copied : t.copy;
+  $('#code').textContent = needs.length ? needs.map((n) => n.option.name).join(', ') : command();
+  $('#next').textContent = needs.length
+    ? needs.length > 1
+      ? t.howMany
+      : fill(t.how, { part: needs[0].option.name, track: needs[0].track.name, level: needs[0].level, how: needs[0].track.how })
+    : copied === 'yes'
+      ? t.nextNow
+      : copied === 'byHand'
+        ? t.byHand
+        : welcome
+          ? t.welcome
+          : t.next;
   const hand = $<HTMLInputElement>('#by-hand');
   hand.hidden = copied !== 'byHand';
   hand.value = command();
@@ -112,7 +141,8 @@ function change(to: number[]) {
   if (!kit) return;
   choice = fit(kit, to);
   copied = 'no';
-  keep(writeCode(choice));
+  welcome = false;
+  keep(KEEP, writeCode(choice));
   alive?.wear(choice);
   drawPictures();
   show();
@@ -122,8 +152,9 @@ function random() {
   if (!kit) return;
   const now = String(choice);
   let to = choice;
-  // Every part at once is too much: what can be left out often is.
-  while (String(to) === now) to = fit(kit, kit.slots.map((s) => (s.options[0].id === 'none' && Math.random() < 0.55 ? 0 : Math.floor(Math.random() * s.options.length))));
+  // Every part at once is too much: what can be left out often is. Only what they can use.
+  const theirs = kit.slots.map((s, i) => s.options.map((_, n) => n).filter((n) => !locked(kit!.slots.map((_, j) => (j === i ? n : 0))).length));
+  while (String(to) === now) to = fit(kit, kit.slots.map((s, i) => (s.options[0].id === 'none' && Math.random() < 0.55 ? 0 : theirs[i][Math.floor(Math.random() * theirs[i].length)])));
   change(to);
   drawOptions();
 }
@@ -139,7 +170,37 @@ function copyOldWay(): boolean {
   return ok;
 }
 
+/** What's left to win of what they're wearing, and where to paste the code from chat. */
+function openWon(error = '') {
+  const needs = locked();
+  $('#needs').replaceChildren(
+    ...needs.map((n) => {
+      const li = document.createElement('li');
+      const b = document.createElement('b');
+      b.textContent = n.option.name;
+      li.append(b, ` ${fill(WORDS.need, { track: n.track.name, level: n.level, how: n.track.how })}${n.reached ? ` ${fill(WORDS.reached, { level: n.reached })}` : ''}`);
+      return li;
+    }),
+  );
+  $('#won-error').textContent = error;
+  const box = $<HTMLDialogElement>('#won-box');
+  if (!box.open) box.showModal();
+}
+
+/** Takes in a code from chat; what's wrong with it, or nothing. */
+function use(text: string): string {
+  const got = kit && levelsIn(kit, text);
+  if (!got) return WORDS.wonTypo;
+  if (got === 'hojita') return WORDS.wonHojita;
+  levels = got;
+  welcome = true;
+  copied = 'no';
+  keep(KEEP_WON, text);
+  return '';
+}
+
 async function copy() {
+  if (locked().length) return openWon();
   clearTimeout(calm);
   try {
     await navigator.clipboard.writeText(command()).catch(() => {
@@ -159,6 +220,23 @@ async function copy() {
 }
 
 $('#random').onclick = random;
+$('#won').onclick = () => openWon();
+$('#won-close').onclick = () => $<HTMLDialogElement>('#won-box').close();
+$('#won-box').onclick = (e) => {
+  if (e.target === e.currentTarget) $<HTMLDialogElement>('#won-box').close();
+};
+$('#won-form').onsubmit = (e) => {
+  e.preventDefault();
+  const input = $<HTMLInputElement>('#won-code');
+  const error = use(input.value);
+  $('#won-error').textContent = error;
+  if (error) return input.focus();
+  input.value = '';
+  $<HTMLDialogElement>('#won-box').close();
+  drawOptions();
+  show();
+  alive?.cheer();
+};
 $('#copy').onclick = () => void copy();
 canvas.onclick = () => alive?.cheer();
 
@@ -172,6 +250,15 @@ try {
 if (!kit) trouble = 'noKit';
 else {
   choice = begin(kit);
+  // The link from chat has their code: kept, and taken off the address.
+  const link = new URLSearchParams(location.search).get('u');
+  const before = kept(KEEP_WON);
+  if (before) use(before);
+  welcome = false;
+  const error = link ? use(link) : '';
+  if (link) history.replaceState(null, '', location.pathname + location.hash);
+  if (!hasLocked(kit)) welcome = false;
+  else if (error) openWon(error);
   try {
     alive = new Alive(canvas, kit);
     const head = $('.scene header');

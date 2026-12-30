@@ -36,11 +36,13 @@ main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: 1
 h1 { margin: 0; font: 700 1.75rem/1.1 Fraunces, serif; letter-spacing: -0.01em; }
 header p { margin: 4px 0 0; color: var(--ink-soft); }
 .trouble { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 90px; margin: 0 auto; max-width: 34ch; text-align: center; text-wrap: balance; }
-.random { position: absolute; z-index: 2; right: 8px; bottom: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: var(--cream); font-weight: 500; border-radius: 14px; }
-.random svg { width: 22px; height: 22px; fill: none; stroke: var(--lime); stroke-width: 1.8; transition: rotate .35s cubic-bezier(.2, .9, .3, 1); }
+.on-hill { position: absolute; z-index: 2; bottom: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: var(--cream); font-weight: 500; border-radius: 14px; }
+.on-hill svg { width: 22px; height: 22px; fill: none; stroke: var(--lime); stroke-width: 1.8; transition: rotate .35s cubic-bezier(.2, .9, .3, 1); }
+.random { right: 8px; }
+.won { left: 8px; }
 .random .dots { fill: var(--lime); stroke: none; }
 .random:active svg { rotate: 90deg; }
-.scene .random:focus-visible { outline-color: var(--lime); }
+.scene .on-hill:focus-visible { outline-color: var(--lime); }
 
 .panel { --side: max(16px, (100% - 720px) / 2); position: relative; min-width: 0; margin-top: -1px; background: var(--hill); padding: 5px 0 max(16px, env(safe-area-inset-bottom)); }
 .tabs, fieldset { position: relative; overflow-x: auto; scrollbar-width: none; padding: 0 var(--side); scroll-padding: 0 var(--side); }
@@ -60,14 +62,35 @@ input:active ~ canvas { translate: 0 2px; }
 .no-pictures fieldset canvas { display: none; }
 .no-pictures fieldset label { flex-basis: auto; padding: 12px 16px; border-radius: 14px; background: var(--hill-up); }
 
+.lock { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--hill-deep); fill: var(--lime); stroke: var(--lime); stroke-width: 2.4; pointer-events: none; }
+.lock path { fill: none; }
+fieldset label i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 .end { padding: 0 var(--side); }
 .copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 8px 8px 8px 20px; border-radius: 18px; background: var(--lime); color: var(--ink); font-weight: 600; font-size: 1.125rem; transition: background .18s, translate .12s; }
 .copy span { white-space: nowrap; }
 .copy code { min-width: 0; padding: 10px 12px; border-radius: 12px; background: #1d3a2f17; font: 500 1rem/1.4 Signika, sans-serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .copy:active { translate: 0 2px; }
 .copy.done { background: var(--cream); }
+.copy.locked { background: var(--hill-up); color: var(--cream); }
+.copy.locked code { background: var(--hill-deep); }
 .by-hand { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--lime); border-radius: 14px; background: var(--hill-deep); color: var(--cream); font: 500 1.125rem Signika, sans-serif; text-align: center; }
 .next { margin: 10px 0 0; color: var(--cream-soft); text-align: center; text-wrap: balance; }
+
+dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 0; border-radius: 24px; background: var(--sky); color: var(--ink); }
+dialog::backdrop { background: #12261fb3; }
+dialog h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
+dialog p { margin: 14px 0; }
+dialog ul { margin: 14px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+dialog ul:empty { display: none; }
+dialog li { padding: 12px 14px; border-radius: 14px; background: var(--cream); }
+dialog label { font-weight: 600; }
+dialog form div { display: flex; gap: 8px; margin-top: 6px; }
+dialog input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid var(--hill-up); border-radius: 14px; background: var(--cream); color: var(--ink); font: 500 1.125rem Signika, sans-serif; }
+dialog form button { min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; }
+dialog :focus-visible { outline-color: var(--hill); }
+#won-error { margin: 8px 0 0; min-height: 1.4em; color: #8a2f1f; }
+#won-close { display: block; min-height: 44px; margin: 4px auto -8px; padding: 0 20px; border-radius: 14px; font-weight: 500; }
 :disabled { opacity: .5; cursor: default; }
 
 /* The longest code there is still fits. */
@@ -76,16 +99,18 @@ input:active ~ canvas { translate: 0 2px; }
   .copy code { padding: 10px 8px; font-size: .875rem; letter-spacing: 0; }
 }
 @media (hover: hover) {
-  .copy:hover:not(:disabled) { background: #e8f7ba; }
+  .copy:hover:not(:disabled, .locked) { background: #e8f7ba; }
   label:hover input:not(:checked) ~ canvas { background: #41735f; }
-  .random:hover, .tabs button:hover { background: var(--hill-up); }
+  .on-hill:hover, .tabs button:hover { background: var(--hill-up); }
 }
 @media (min-width: 760px) {
   :root { --ground: 72px; }
   .scene header { padding: 32px 40px 0; }
   h1 { font-size: 2.5rem; }
   header p { font-size: 1.125rem; }
-  .random { right: max(28px, (100% - 720px) / 2 - 12px); bottom: 4px; }
+  .on-hill { bottom: 4px; }
+  .random { right: max(28px, (100% - 720px) / 2 - 12px); }
+  .won { left: max(28px, (100% - 720px) / 2 - 12px); }
   .panel { padding-bottom: 28px; }
   .tabs { justify-content: space-between; }
   .tabs button { padding: 0 14px; }

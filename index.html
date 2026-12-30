@@ -18,7 +18,11 @@
         </header>
         <canvas id="hojita" role="img"></canvas>
         <p class="trouble" id="trouble" role="alert" hidden></p>
-        <button type="button" class="random" id="random">
+        <button type="button" class="on-hill won" id="won" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5V7.8a4 4 0 0 1 7.6-1.7" /></svg>
+          Lo que he ganado
+        </button>
+        <button type="button" class="on-hill random" id="random">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><g class="dots"><circle cx="8.3" cy="8.3" r="1.5" /><circle cx="15.7" cy="8.3" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="8.3" cy="15.7" r="1.5" /><circle cx="15.7" cy="15.7" r="1.5" /></g></svg>
           Al azar
         </button>
@@ -33,6 +37,18 @@
         </div>
       </section>
     </main>
+    <dialog id="won-box" aria-labelledby="won-title">
+      <h2 id="won-title">Partes por ganar</h2>
+      <ul id="needs"></ul>
+      <p>Escribe <b>!hojita</b> en el chat de Twitch de Mewleafs: el bot te da un enlace y un código con lo que has ganado.</p>
+      <form id="won-form">
+        <label for="won-code">Pega aquí tu código</label>
+        <div><input id="won-code" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="submit">Abrir</button></div>
+        <p id="won-error" role="alert"></p>
+      </form>
+      <button type="button" id="won-close">Cerrar</button>
+    </dialog>
+    <template id="lock"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" /><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" /></svg></template>
     <script type="module" src="/src/page/main.ts"></script>
   </body>
 </html>

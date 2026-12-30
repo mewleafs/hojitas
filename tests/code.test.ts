@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readCode, writeCode } from '../src/character/code.ts';
+import { readCode, readWon, writeCode, writeWon } from '../src/character/code.ts';
 import { readKit } from '../src/character/kit.ts';
-import { basesOf, choose, fit } from '../src/character/parts.ts';
+import { basesOf, choose, fit, missing } from '../src/character/parts.ts';
+import { levelsIn } from '../src/page/won.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const kit = readKit(json('../public/hojita.kit.json'))!;
@@ -11,6 +12,8 @@ const shared = json('codes.json') as {
   codes: { code: string; choice: number[] }[];
   read: { text: string; choice: number[] }[];
   bad: { text: string; why: string }[];
+  won: { code: string; levels: number[] }[];
+  tracks: string[];
   options: Record<string, string[]>;
 };
 const LETTERS = 'CHDFGJKMNPRTWXY23456789';
@@ -20,6 +23,11 @@ test('the shared examples', () => {
     assert.equal(writeCode(choice), code);
     assert.deepEqual(readCode(code), { ok: true, choice }, code);
   }
+  for (const { code, levels } of shared.won) {
+    assert.equal(writeWon(levels), code);
+    assert.deepEqual(readWon(code), levels, code);
+  }
+  for (const { code } of shared.codes) assert.equal(readWon(code), null, code);
   for (const { text, choice } of shared.read) assert.deepEqual(readCode(text), { ok: true, choice }, text);
   for (const { text, why } of shared.bad) assert.deepEqual(readCode(text), { ok: false, why }, text);
 });
@@ -43,6 +51,31 @@ test('one or two wrong characters, two swapped, or one more at the end are alway
 test('the kit only ever added options, so the codes out there mean the same', () => {
   assert.deepEqual(kit.slots.slice(0, Object.keys(shared.options).length).map((s) => s.id), Object.keys(shared.options));
   for (const s of kit.slots) assert.deepEqual(s.options.map((o) => o.id), shared.options[s.id], `add ${s.id}'s new options to codes.json, at the end`);
+});
+
+test('what is won keeps its place too, and nothing that was free is locked', () => {
+  assert.deepEqual(kit.tracks!.map((t) => t.id), shared.tracks, 'add new tracks to codes.json, at the end');
+  const free = { color: 6, body: 5, growth: 6, hat: 2, face: 2, extra: 2, neck: 2, back: 2, pattern: 2 } as Record<string, number>;
+  for (const s of kit.slots)
+    s.options.forEach((o, i) => {
+      if (i < Math.max(1, free[s.id] ?? 0)) assert.equal(o.needs, undefined, `${s.id} ${o.id}`);
+      if (o.needs) assert.ok(shared.tracks.includes(o.needs.track) && o.needs.level >= 1 && o.needs.level <= 10, `${s.id} ${o.id}`);
+    });
+});
+
+test('locked parts open with the level they need', () => {
+  const slots = kit.slots.map((s) => (s.id === 'hat' ? { ...s, options: s.options.map((o, i) => (i ? { ...o, needs: { track: 'streak', level: 3 } } : o)) } : s));
+  const k = { ...kit, slots };
+  const hat = [0, 0, 0, 1];
+  assert.deepEqual(missing(k, hat, []).map((m) => [m.option.id, m.track.id, m.level, m.reached]), [['acorn', 'streak', 3, 0]]);
+  assert.equal(missing(k, hat, [9, 9, 2])[0].reached, 2);
+  assert.deepEqual(missing(k, hat, [0, 0, 3]), []);
+  assert.deepEqual(missing(k, [1], []), []);
+  assert.deepEqual(levelsIn(k, '@ana tu código es PCCF54: pégalo en https://a.example/hojitas/ o entra aquí: https://a.example/hojitas/?u=PCCF54'), [0, 0, 3]);
+  assert.deepEqual(levelsIn(k, 'pccf54'), [0, 0, 3]);
+  assert.deepEqual(missing(k, hat, levelsIn(k, 'todas') as number[]), []);
+  assert.equal(levelsIn(k, '!hojita HJRN'), 'hojita');
+  assert.equal(levelsIn(k, 'hola'), null);
 });
 
 test('a part this kit does not have is the first one, and slots it does not know are left out', () => {

@@ -2,7 +2,7 @@
 
 The page where viewers make their own Hojita (the little sprout that stands for Mewleafs' community), and the renderer that draws them. One character with parts to choose, not many characters.
 
-**Status:** the renderer, the code format and the page with every part (not published). `bench.html` is the renderer's test page. What's next: [docs/BACKLOG.md](docs/BACKLOG.md).
+**Status:** the renderer, the code format and the page with every part, online at `mewleafs.github.io/hojitas`. `bench.html` is the renderer's test page. What's next: [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## How it fits together
 
@@ -17,6 +17,7 @@ The page where viewers make their own Hojita (the little sprout that stands for 
 - `public/hojita.kit.json` is made by `pnpm kit` from the workshop's export (`../character-workshop/output/other/mewleafs/pets/parts`, one file a part); never edit it by hand. The options, their names and their order are in `scripts/slots.ts`. Coordinates are Blender's.
 - **Parts** are made once, on the body `sprout`; `src/character/mix.ts` moves them onto the other bodies. The workshop's `fit` in `fit_check.mjs` is the same sum: change both or neither.
 - The code (`src/character/code.ts`) is read by Leafs Live's Rust too, with the same examples (`tests/codes.json`, copied by the same script). **Only add options and slots at the end of a kit's lists**: a code stores positions, and a test freezes the order.
+- **Parts to win**: an option's `needs` in `scripts/slots.ts` is the only place that says it. **A new part that locks something**: add it there, `pnpm kit`, and tell the streamer to add the new kit file in Leafs Live's widget, or it is locked on the page and unknown on stream. Never lock what was free (a test checks it).
 - A kit is public: only shapes made by the workshop's recipes, nothing from bought assets.
 - Leafs Live is for any streamer, so the format is called `character-kit` and nothing in it says Hojita.
 

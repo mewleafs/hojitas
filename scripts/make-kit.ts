@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { SLOTS } from './slots.ts';
+import { SLOTS, TRACKS } from './slots.ts';
 import type { Kit, Outline, PackedMesh, Part, Place, Point, Row, Slot, Tint } from '../src/character/kit.ts';
 
 interface Mesh { name: string; face: string; line: boolean; v: number[]; n: number[]; t: number[]; uv: number[]; bones: number[]; weights: number[] }
@@ -195,6 +195,7 @@ const kit: Kit = {
   paints,
   meshes,
   slots,
+  tracks: TRACKS,
   command: 'hojita',
   page: 'https://mewleafs.github.io/hojitas/',
 };

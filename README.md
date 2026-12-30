@@ -12,4 +12,6 @@ pnpm test
 
 ## The code
 
-`!hojita HJRN` in chat is a whole Hojita: a version letter, one letter for each choice, and two that notice a typo. It has no letters that are easily confused. A kit only ever adds parts at the end of its lists, so old codes keep working. The format is in `src/character/code.ts`, with examples for any other reader in `tests/codes.json`.
+`!hojita HJRN` in chat is a whole Hojita: a version letter, one letter for each choice, and two that notice a typo. It has no letters that are easily confused. A kit only ever adds parts at the end of its lists, so old codes keep working. `!hojita` alone answers with a code that starts with `P`: what that viewer has won. The page reads it from its link (`?u=PCCF54`) or from the box, and shows which parts are open; it is only for show, Leafs Live checks each part again. `TODAS` opens everything on the page.
+
+The format is in `src/character/code.ts`, with examples for any other reader in `tests/codes.json`.
