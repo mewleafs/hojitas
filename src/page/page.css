@@ -99,6 +99,7 @@ dialog :focus-visible { outline-color: var(--hill); }
   .copy code { padding: 10px 8px; font-size: .875rem; letter-spacing: 0; }
 }
 @media (hover: hover) {
+  fieldset { scrollbar-width: thin; scrollbar-color: var(--hill-up) transparent; }
   .copy:hover:not(:disabled, .locked) { background: #e8f7ba; }
   label:hover input:not(:checked) ~ canvas { background: #41735f; }
   .on-hill:hover, .tabs button:hover { background: var(--hill-up); }

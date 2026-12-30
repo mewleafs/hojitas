@@ -3,7 +3,7 @@ import { Life, Stage, Swing, type Actor, type Kit } from '../character/index.ts'
 
 /** Body heights it needs above its feet (the tallest leaves) and to the sides (the widest arms). */
 const TALL = 1.7;
-const WIDE = 1.75;
+const WIDE = 1.9;
 /** Pixels a body is high at most: larger than that it is only big, not nicer. */
 const MOST = 300;
 

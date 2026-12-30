@@ -85,7 +85,10 @@ function drawOptions() {
       const input = document.createElement('input');
       Object.assign(input, { type: 'radio', name: slot.id, value: String(n), checked: choice[open] === n });
       // Not `onchange`: the leaves already chosen, hidden by a hat, come back with a click too.
-      input.onclick = () => change(choose(kit!, choice, open, n));
+      input.onclick = () => {
+        change(choose(kit!, choice, open, n));
+        middle($('#options'), label, 'smooth');
+      };
       const picture = document.createElement('canvas');
       picture.setAttribute('aria-hidden', 'true');
       const name = document.createElement('span');
@@ -220,6 +223,17 @@ async function copy() {
   if (copied === 'byHand') $<HTMLInputElement>('#by-hand').select();
 }
 
+// A mouse's wheel only goes up and down; the rows go sideways.
+for (const row of [$('#tabs'), $('#options')])
+  row.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || row.scrollWidth <= row.clientWidth) return;
+      e.preventDefault();
+      row.scrollLeft += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    },
+    { passive: false },
+  );
 $('#random').onclick = random;
 $('#won').onclick = () => openWon();
 $('#won-close').onclick = () => $<HTMLDialogElement>('#won-box').close();
