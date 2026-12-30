@@ -84,7 +84,8 @@ function drawOptions() {
       const label = document.createElement('label');
       const input = document.createElement('input');
       Object.assign(input, { type: 'radio', name: slot.id, value: String(n), checked: choice[open] === n });
-      input.onchange = () => change(choose(kit!, choice, open, n));
+      // Not `onchange`: the leaves already chosen, hidden by a hat, come back with a click too.
+      input.onclick = () => change(choose(kit!, choice, open, n));
       const picture = document.createElement('canvas');
       picture.setAttribute('aria-hidden', 'true');
       const name = document.createElement('span');
