@@ -92,4 +92,7 @@ test('parts that cannot go together give way to the one just chosen', () => {
   assert.deepEqual(fit(k, [1, 1]), [1, 0]);
   assert.deepEqual(choose(k, [1, 0], 1, 1), [0, 1]);
   assert.deepEqual(choose(k, [1, 0], 1, 2), [1, 2]);
+  const whole = { ...kit, slots: [slot('hat', { id: 'none' }, { id: 'cap', no: ['growth'] }), slot('growth', { id: 'leaves' }, { id: 'flower' })] };
+  assert.deepEqual(choose(whole, [1, 0], 1, 1), [0, 1]);
+  assert.deepEqual(choose(whole, [0, 1], 0, 1), [1, 1]);
 });

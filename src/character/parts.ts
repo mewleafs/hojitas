@@ -10,10 +10,11 @@ export function fit(kit: Kit, choice: readonly number[]): number[] {
   return out;
 }
 
-/** `choice` with one slot changed; what can't go with the new one gives way. */
+/** `choice` with one slot changed; what can't go with the new one gives way, also what covers its whole slot (a hat with no leaves). */
 export function choose(kit: Kit, choice: readonly number[], slot: number, option: number): number[] {
   const picked = kit.slots[slot].options[option];
-  return fit(kit, kit.slots.map((s, i) => (i === slot ? option : picked && clash(picked, s.options[choice[i]]) ? 0 : choice[i] ?? 0)));
+  const gives = (o: Option | undefined) => !!o?.part?.no?.includes(kit.slots[slot].id) || clash(picked, o);
+  return fit(kit, kit.slots.map((s, i) => (i === slot ? option : gives(s.options[choice[i]]) ? 0 : choice[i] ?? 0)));
 }
 
 /** What `choice` has that whoever reached `levels` (one for each of the kit's tracks) still has to win. */
