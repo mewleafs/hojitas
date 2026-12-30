@@ -1,9 +1,11 @@
 /**
  * Puts a character together from the parts somebody chose. A part is made once, on the first body,
- * and goes along with any other by one of three sums (the workshop's `fit_check.mjs`):
+ * and goes along with any other by one of these sums (the workshop's `fit_check.mjs`):
  *   stand  as it is, moved and sized: what grows on the head, what is on the back
  *   lay    keeps its shape seen from the front, its depth follows the skin: eyes and mouth, glasses
  *   wrap   goes round with the skin, the same distance from it: hat, scarf, dots
+ *   sit    a part's own way: keeps its shape, as wide and as high as the head asks for: a tall hat,
+ *          which `wrap` tears because all that is high above a head is nearest to its one top point
  */
 import { unpack, type Kit, type Outline, type PackedMesh, type Part, type Place, type Point } from './kit.ts';
 import { fit } from './parts.ts';
@@ -51,11 +53,11 @@ function side(o: Outline) {
 }
 
 /** Moves points of a slot's part from the first body `a` onto `b`. */
-export function mover(deep: number, a: Part, b: Part, slot: string, lift: number): Move {
+export function mover(deep: number, a: Part, b: Part, slot: string, lift: number, way: Place['way'] | 'sit' = b.places![slot].way): Move {
   const A = a.places![slot];
   const B: Place = b.places![slot];
   const k = B.size;
-  if (B.way === 'stand')
+  if (way === 'stand')
     return (x, y, z, out) => {
       out[0] = B.at[0] + k * (x - A.at[0]);
       out[1] = B.at[1] + k * (y - A.at[1]);
@@ -65,7 +67,20 @@ export function mover(deep: number, a: Part, b: Part, slot: string, lift: number
   const ob = b.outline!;
   const sa = side(oa);
   const sb = side(ob);
-  if (B.way === 'lay') {
+  if (way === 'sit') {
+    const ra = on(sa.z, sa.r, A.at[2]);
+    const rb = on(sb.z, sb.r, B.at[2]);
+    const high = Math.max(0.75, (ob.z.at(-1)! - B.at[2]) / (oa.z.at(-1)! - A.at[2]));
+    return (x, y, z, out) => {
+      const r = Math.hypot(x, y / deep);
+      const f = r < ra ? rb / ra : (rb + r - ra) / r;
+      const h = z - A.at[2];
+      out[2] = B.at[2] + (h > 0 ? h * high : h);
+      out[0] = on(sb.z, sb.middle, out[2]) + x * f;
+      out[1] = y * f;
+    };
+  }
+  if (way === 'lay') {
     const front = (s: typeof sa, x: number, z: number) => -deep * Math.sqrt(Math.max(on(s.z, s.r, z) ** 2 - (x - on(s.z, s.middle, z)) ** 2, 0));
     return (x, y, z, out) => {
       const X = B.at[0] + k * x;
@@ -188,7 +203,7 @@ export function mix(kit: Kit, choice: readonly number[], mesh: (i: number) => Sh
     const under = slot.on ? worn.get(slot.on) : undefined;
     const lift = under?.lift ? under.lift * body.places![slot.on!].size : 0;
     const place = part === body ? undefined : body.places![slot.id];
-    const move = place && (body !== first || lift) ? mover(kit.deep, first, body, slot.id, lift) : null;
+    const move = place && (body !== first || lift) ? mover(kit.deep, first, body, slot.id, lift, part.way) : null;
     const made = (i: number): Shape => {
       const s = mesh(i);
       const paint = s.paint.slice();

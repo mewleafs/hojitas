@@ -6,6 +6,7 @@ const CLOSE: Record<string, { body: number; up: number }> = {
   hat: { body: 1.05, up: 0.02 },
   face: { body: 1.5, up: 0 },
   extra: { body: 1.5, up: 0 },
+  detail: { body: 1.5, up: 0 },
   neck: { body: 1.1, up: 0.08 },
 };
 

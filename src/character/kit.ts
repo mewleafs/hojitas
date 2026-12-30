@@ -22,7 +22,7 @@ export interface PackedMesh {
   position: string;
   /** Int8 × 3. */
   normal: string;
-  /** Uint8 × 4: the kit's row of colours, how far it is from the row's first colour to its second, whether it has an outline, unused. */
+  /** Uint8 × 4: the kit's row of colours, how far it is from the row's first colour to its second, how wide its outline is (0: none), whether it is thin, like a leaf. */
   paint: string;
   /** Uint8 × 4 each. */
   bones: string;
@@ -71,6 +71,8 @@ export interface Part {
   faces?: Record<string, number>;
   /** Where bones are with this part, on the first body. */
   at?: Record<string, Point>;
+  /** Goes along with a body in a way of its own instead of its slot's: `sit` for a tall hat (see `mix.ts`). */
+  way?: 'sit';
   /** How much higher what stands on it goes. */
   lift?: number;
   /** What it can't go with: parts, or whole slots, which are then not drawn. */

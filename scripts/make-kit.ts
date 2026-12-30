@@ -10,7 +10,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import { SLOTS, TRACKS } from './slots.ts';
 import type { Kit, Outline, PackedMesh, Part, Place, Point, Row, Slot, Tint } from '../src/character/kit.ts';
 
-interface Mesh { name: string; face: string; line: boolean; v: number[]; n: number[]; t: number[]; uv: number[]; bones: number[]; weights: number[] }
+interface Mesh { name: string; face: string; line: boolean; edge: number; v: number[]; n: number[]; t: number[]; uv: number[]; bones: number[]; weights: number[] }
 interface Piece {
   line: number;
   shadeAt: number;
@@ -24,7 +24,7 @@ interface Piece {
 interface Slots {
   deep: number;
   bodies: Record<string, Outline>;
-  parts: Record<string, Record<string, { no: string[]; lift: number }>>;
+  parts: Record<string, Record<string, { no: string[]; lift: number; way?: 'sit' }>>;
   points: Record<string, Record<string, Place>>;
 }
 
@@ -37,9 +37,14 @@ const info = read<Slots>('slots');
 /** Triangles to aim for in each mesh, and how far a surface may move (of the mesh's size). From the workshop's docs/pets.md, with more for the large curves: on the page it is seen three times as large as on stream. */
 const AIM: Record<string, [number, number]> = {
   body: [1800, 0.002], feet: [300, 0.006], armL: [280, 0.005], armR: [280, 0.005], stalk: [160, 0.008], leaf: [400, 0.004], petal: [500, 0.01], heart: [80, 0.02], twig: [50, 0.02], bud: [90, 0.02],
-  clover: [480, 0.012], maple: [300, 0.008], curl: [560, 0.006], leaflet: [70, 0.02], closed: [220, 0.012], sepal: [50, 0.02],
-  acorn: [800, 0.005], glasses: [600, 0.006], scarf: [520, 0.01], 'scarf end': [170, 0.01], knot: [70, 0.02], wing: [210, 0.01], 'wing low': [110, 0.02], pattern: [290, 0.01], blush: [60, 0.02],
+  clover: [900, 0.006], maple: [300, 0.008], curl: [560, 0.006], leaflet: [70, 0.02], closed: [220, 0.012], sepal: [50, 0.02],
+  acorn: [800, 0.005], glasses: [600, 0.006], scarf: [520, 0.01], 'scarf end': [170, 0.01], knot: [70, 0.02], wing: [210, 0.01], 'wing low': [110, 0.02], pattern: [600, 0.008], blush: [60, 0.02],
+  holly: [260, 0.008], berries: [300, 0.01], ears: [320, 0.008], 'ear inside': [90, 0.015], vine: [160, 0.02], flower: [420, 0.01], 'flower two': [340, 0.01], 'flower heart': [220, 0.02], crown: [560, 0.006], gems: [170, 0.02], cap: [800, 0.005], gills: [130, 0.01],
+  nightcap: [800, 0.005], bobble: [120, 0.01], hem: [260, 0.01], beanie: [600, 0.006], fold: [260, 0.01], 'heart glasses': [360, 0.006], shades: [260, 0.006], freckles: [100, 0.02], moustache: [260, 0.008], plaster: [260, 0.008], nose: [140, 0.01], 'nose shine': [20, 0.05],
+  'bow band': [140, 0.02], bow: [320, 0.008], 'bow knot': [80, 0.015], collar: [200, 0.015], bell: [320, 0.01], 'collar leaf': [700, 0.008], 'collar band': [180, 0.015], shell: [700, 0.006], butterfly: [360, 0.006], 'butterfly low': [280, 0.008], tail: [260, 0.008], belly: [240, 0.006],
 };
+/** Leaves, petals and wings: thinner than what their outline is moved to the front by (`stage.ts`). */
+const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two']);
 const FACE: [number, number] = [420, 0.01];
 /** The feelings `life.ts` shows; the workshop has more. */
 const FACES = ['calm', 'blink', 'content', 'happy'];
@@ -90,10 +95,11 @@ function rowOf(p: Piece, i: number): number {
 }
 
 const triangles: Record<string, number> = {};
+const kindOf = (m: Mesh) => m.name.split('.')[0].replace(/^hojita /, '').trim();
 /** Meshes with fewer triangles, as one of the kit's; the same one is kept once. */
 function pack(p: Piece, list: Mesh[], label: string): number {
   const cut = list.map((m) => {
-    const kind = m.name.split('.')[0].replace(/^hojita /, '').trim();
+    const kind = kindOf(m);
     if (!m.face && !AIM[kind]) throw new Error(`how many triangles for ${label}: ${kind}?`);
     const v = blender(m.v);
     const n = blender(m.n);
@@ -124,7 +130,7 @@ function pack(p: Piece, list: Mesh[], label: string): number {
         // A point of no triangle has none: to the front.
         if (Math.hypot(...out) < 0.5) out.set([0, -1, 0]);
         normal.push(...Array.from(out, (x) => Math.round((x / Math.hypot(...out)) * 127)));
-        paint.push(rowOf(p, Math.round(m.uv[i * 2 + 1])), Math.round(m.uv[i * 2] * 255), m.line ? 255 : 0, 0);
+        paint.push(rowOf(p, Math.round(m.uv[i * 2 + 1])), Math.round(m.uv[i * 2] * 255), Math.round(m.edge * 255), THIN.has(kindOf(m)) ? 255 : 0);
         const w = m.weights.slice(i * 4, i * 4 + 4).map((x) => Math.round(x * 255));
         w[0] += 255 - w.reduce((a, b) => a + b, 0);
         bones.push(...m.bones.slice(i * 4, i * 4 + 4));
@@ -166,7 +172,8 @@ function partOf(slot: string, id: string): Part {
       Object.entries(info.points[id]).map(([s, { way, size, at, along, up, down }]) => [s, { way, size, at: at.map((x) => +x.toFixed(5) || 0) as Point, ...(way === 'wrap' ? { along, up, down } : {}) }]),
     );
   } else {
-    const { no, lift } = info.parts[slot][id];
+    const { no, lift, way } = info.parts[slot][id];
+    if (way) out.way = way;
     if (lift) out.lift = lift;
     if (no.length) out.no = no;
   }

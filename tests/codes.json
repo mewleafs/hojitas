@@ -53,12 +53,13 @@
   "options": {
     "color": ["sprout", "blossom", "sun", "maple", "dew", "lilac"],
     "body": ["sprout", "mochi", "drop", "round", "bean"],
-    "growth": ["leaves", "flower", "clover", "maple", "fern", "bud"],
-    "hat": ["none", "acorn"],
-    "face": ["classic", "shiny"],
-    "extra": ["none", "glasses"],
-    "neck": ["none", "scarf"],
-    "back": ["none", "wings"],
-    "pattern": ["none", "dots"]
+    "growth": ["leaves", "flower", "clover", "maple", "fern", "bud", "sunflower", "holly", "bare"],
+    "hat": ["none", "acorn", "ears", "flowers", "crown", "mushroom", "nightcap", "beanie"],
+    "face": ["classic", "shiny", "kitty", "grumpy", "love", "stars", "wink", "sleepy", "cheerful", "laugh", "lashes", "teary", "cheeky", "vampire", "amazed", "dizzy", "bunny", "duck"],
+    "extra": ["none", "glasses", "heartglasses", "shades"],
+    "neck": ["none", "scarf", "bow", "bell", "collar"],
+    "back": ["none", "wings", "shell", "butterfly", "tail"],
+    "pattern": ["none", "dots", "belly", "hearts", "stripes"],
+    "detail": ["none", "freckles", "moustache", "plaster", "nose"]
   }
 }

@@ -37,10 +37,10 @@ out vec3 vNormal; out float vMix; flat out int vRow;
 void main() {
   mat4 m = bones[bone.x] * weight.x + bones[bone.y] * weight.y + bones[bone.z] * weight.z + bones[bone.w] * weight.w;
   vNormal = normalize(mat3(m) * normal); vMix = paint.y; vRow = int(paint.x * 255. + .5);
-  vec3 p = (m * vec4(position, 1.)).xyz + vNormal * line;
-  float up = p.z * tilt.x - p.y * -tilt.y, deep = p.y * tilt.x - p.z * tilt.y - near;
+  vec3 p = (m * vec4(position, 1.)).xyz + vNormal * line * paint.z;
+  float up = p.z * tilt.x - p.y * -tilt.y, deep = p.y * tilt.x - p.z * tilt.y - near * (1. - paint.w);
   gl_Position = vec4(p.x * body / screen.x * 2. - 1., (up * body + ground) / screen.y * 2. - 1., deep * .2, 1.);
-  if (line > 0. && paint.z < .5) gl_Position = vec4(2., 2., 2., 1.);
+  if (line > 0. && paint.z < .02) gl_Position = vec4(2., 2., 2., 1.);
 }`;
 const FRAG = `#version 300 es
 precision highp float;
@@ -256,7 +256,7 @@ export class Stage {
       const face = look.faces.get(a.life.faceAt(a.t)) ?? look.faces.get('calm');
       if (face) pass(face, 1, 0, 0.02);
       gl.cullFace(gl.FRONT);
-      // A little nearer, so that skin doesn't cut through the line of what is worn on it.
+      // A little nearer, so that skin doesn't cut through the line of what is worn on it. Not for thin things (`paint.w`): the far side of a leaf would come through it.
       pass(look.body, 2, this.kit.line, 0.024);
     }
     this.tidy();
