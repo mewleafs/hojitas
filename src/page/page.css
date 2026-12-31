@@ -24,7 +24,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .scene :focus-visible { outline-color: var(--hill); }
 [hidden] { display: none !important; }
 
-main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: 100dvh; }
+/* The wallpapers under it show their edge, so that somebody finds them. */
+main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: calc(100dvh - 54px); }
 
 /* The Hojita stands on the hill; the hill goes on down and holds what you choose. */
 .scene { position: relative; overflow: hidden; background: var(--sky); color: var(--ink); }
@@ -89,6 +90,35 @@ fieldset label i { position: absolute; width: 1px; height: 1px; overflow: hidden
 .by-hand { width: 100%; margin-top: 10px; padding: 12px; border: 2px solid var(--lime); border-radius: 14px; background: var(--hill-deep); color: var(--cream); font: 500 1.125rem Signika, sans-serif; text-align: center; }
 .next { margin: 10px 0 0; color: var(--cream-soft); text-align: center; text-wrap: balance; }
 
+.take { --side: max(16px, (100% - 1080px) / 2); position: relative; padding: 12px var(--side) max(32px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--sky); color: var(--ink); }
+.take .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.take h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
+.take ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 24px 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.take [data-kind='pc'] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.take li { display: grid; grid-template: auto 1fr / 1fr auto; align-items: center; gap: 0 8px; }
+.take li > :first-child { grid-column: 1 / -1; display: block; overflow: hidden; width: 100%; aspect-ratio: 6 / 13; border-radius: 18px; background: var(--far); }
+.take [data-kind='pc'] li > :first-child { aspect-ratio: 16 / 9; }
+.take img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.take img:not([src]) { visibility: hidden; }
+.take h3 { margin: 8px 0 0; font-size: 1rem; font-weight: 600; line-height: 1.2; }
+.take .group { margin-top: 28px; font: 700 1.25rem/1.15 Fraunces, serif; }
+.take [data-kind='movil'] li { grid-template-rows: auto 1fr auto; }
+.take [data-kind='movil'] li h3 { grid-column: 1 / -1; align-self: start; margin-top: 9px; }
+.take li :is(.get, button) { display: grid; place-items: center; min-height: 44px; margin-top: 8px; padding: 0 12px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; text-decoration: none; }
+.take [data-kind='movil'] li :is(.get, button) { grid-column: 1 / -1; }
+.take .own canvas { cursor: pointer; box-shadow: 0 0 0 3px var(--sky), 0 0 0 6px var(--hill); }
+.take .own button { background: var(--lime); color: var(--ink); }
+.take > p { margin: 26px 0 0; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+.take > p + p { margin-top: 8px; }
+.take :focus-visible { outline-color: var(--hill); }
+
+/* One of a few, side by side. */
+.kinds { display: flex; gap: 4px; margin: 0; padding: 4px; overflow: visible; border-radius: 18px; background: #24483c1f; }
+.kinds label { flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; font-size: 1rem; font-weight: 500; line-height: 1.15; color: var(--ink); }
+.kinds input { min-height: 0; padding: 0; }
+.kinds label:has(:checked) { background: var(--hill); color: var(--cream); }
+.kinds label:has(:focus-visible) { outline: 3px solid var(--hill); outline-offset: 2px; }
+
 dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 0; border-radius: 24px; background: var(--sky); color: var(--ink); }
 dialog::backdrop { background: #12261fb3; }
 dialog h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
@@ -101,18 +131,29 @@ dialog form button { min-height: 48px; padding: 0 20px; border-radius: 14px; bac
 dialog :focus-visible { outline-color: var(--hill); }
 #won-error { margin: 8px 0 0; min-height: 1.4em; color: #8a2f1f; }
 #photo-box { width: min(740px, calc(100vw - 32px)); background: var(--cream); }
-#photo { display: block; width: min(100%, 33dvh); aspect-ratio: 1; margin: 16px auto 0; border-radius: 18px; }
+#photo-kind { margin-top: 16px; }
+#photo-kind label { padding: 0 8px; }
+#photo { display: block; width: min(100%, 33dvh); aspect-ratio: 1; margin: 16px auto 0; border-radius: 18px; object-fit: cover; }
+#photo-box[data-kind='movil'] #photo { width: auto; height: 38dvh; aspect-ratio: 6 / 13; }
+#photo-box[data-kind='pc'] #photo { width: min(100%, 58dvh); aspect-ratio: 16 / 9; }
 /* Nothing behind it. */
 #photo.alone { background: repeating-conic-gradient(var(--cream) 0 25%, var(--sky) 0 50%) 0 0 / 24px 24px; }
 #photo-box p { margin: 10px 0 0; text-align: center; }
 #photo-error:empty { display: none; }
-#stances { gap: 10px; margin: 8px -24px 0; padding: 8px 24px; }
-#stances label { flex: 1 0 74px; color: var(--ink-soft); font-size: .875rem; font-weight: 400; }
-#stances input { min-height: 0; padding: 0; }
-#stances canvas { background: var(--sky); }
-#stances input:checked ~ canvas { background: var(--far); box-shadow: 0 0 0 3px var(--hill); }
-#stances input:checked ~ span { color: var(--ink); }
-#stances input:focus-visible ~ canvas { outline-color: var(--hill); outline-offset: 5px; }
+.row { gap: 10px; margin: 8px -24px 0; padding: 8px 24px; }
+.row label { flex: 1 0 74px; color: var(--ink-soft); font-size: .875rem; font-weight: 400; }
+.row input { min-height: 0; padding: 0; }
+.row canvas { background: var(--sky); }
+.row input:checked ~ canvas { background: var(--far); box-shadow: 0 0 0 3px var(--hill); }
+.row input:checked ~ span { color: var(--ink); }
+.row input:focus-visible ~ canvas { outline-color: var(--hill); outline-offset: 5px; }
+/* The lower part, where the Hojita is. */
+#places canvas { object-fit: cover; object-position: 50% 78%; }
+#photo-box[data-kind='pc'] #places label { flex-basis: 110px; }
+#photo-box[data-kind='pc'] #places canvas { aspect-ratio: 16 / 9; }
+/* Always at hand, however low the screen is. */
+#photo-box:not([data-kind='']) .keep { position: sticky; bottom: -24px; margin: 0 -24px; padding: 8px 24px; background: var(--cream); }
+#photo-box .keep p { margin-top: 6px; }
 .switch { display: flex; align-items: center; justify-content: center; gap: 10px; width: max-content; min-height: 44px; margin: 0 auto 6px; font-weight: 500; cursor: pointer; }
 .switch input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--hill); cursor: pointer; }
 @media (pointer: fine) { .hold { display: none; } }
@@ -123,6 +164,7 @@ dialog :focus-visible { outline-color: var(--hill); }
 
 /* The longest code there is still fits. */
 @media (max-width: 420px) {
+  #photo-kind label { padding: 0 5px; }
   .copy { gap: 8px; padding-left: 16px; font-size: 1rem; }
   .copy code { padding: 10px 8px; font-size: .875rem; letter-spacing: 0; }
 }
@@ -131,7 +173,9 @@ dialog :focus-visible { outline-color: var(--hill); }
   .share:hover, .share-menu button:hover { background: #24483c1a; }
   .copy:hover:not(:disabled) { background: #e8f7ba; }
   #options label:not(.shut):hover input:not(:checked) ~ canvas { background: #41735f; }
-  #stances label:hover input:not(:checked) ~ canvas { background: #dde9c4; }
+  .row label:hover input:not(:checked) ~ canvas { background: #dde9c4; }
+  .take li :is(.get, button):hover { background: var(--hill-up); }
+  .take .own button:hover { background: #e8f7ba; }
   .on-hill:hover, .tabs button:hover { background: var(--hill-up); }
 }
 @media (min-width: 760px) {
@@ -145,6 +189,10 @@ dialog :focus-visible { outline-color: var(--hill); }
   .random { right: max(28px, (100% - 720px) / 2 - 12px); }
   .won { left: max(28px, (100% - 720px) / 2 - 12px); }
   .panel { padding-bottom: 28px; }
+  .take { padding-top: 14px; }
+  .take h2 { font-size: 1.75rem; }
+  .take ul { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 28px 18px; }
+  .take li :is(.get, button) { padding: 0 16px; }
   .tabs { justify-content: space-between; }
   .tabs button { padding: 0 14px; }
   fieldset { gap: 12px; margin: 12px 0 18px; }

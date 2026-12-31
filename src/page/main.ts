@@ -1,6 +1,7 @@
 import { choose, fit, missing, readCode, readKit, writeCode, type Kit } from '../character/index.ts';
 import { Alive } from './alive.ts';
 import { PhotoBox } from './photo-box.ts';
+import { Take } from './take.ts';
 import { Thumbs } from './thumbs.ts';
 import { hasLocked, readPasted } from './won.ts';
 import { WORDS } from './words.ts';
@@ -30,12 +31,14 @@ let kit: Kit | null = null;
 let alive: Alive | null = null;
 let thumbs: Thumbs | null = null;
 let photos: PhotoBox | null = null;
+let take: Take | null = null;
 let choice: number[] = [];
 let open = 0;
 let trouble: 'noDraw' | 'noKit' | null = null;
 let copied: 'no' | 'yes' | 'byHand' | 'linkByHand' = 'no';
 let calm = 0;
 let calmShare = 0;
+let calmTake = 0;
 /** The level reached on each of the kit's tracks. */
 let levels: number[] = [];
 /** They just came with what they won. */
@@ -142,6 +145,12 @@ function drawOptions() {
   drawPictures();
 }
 
+/** Their Hojita on the wallpaper under the page: not while they are still changing it. */
+function wallpaper() {
+  clearTimeout(calmTake);
+  calmTake = window.setTimeout(() => thumbs && take?.wear(thumbs.stage, choice), 400);
+}
+
 /** Each option on the Hojita as it is now. */
 function drawPictures() {
   document.querySelectorAll<HTMLCanvasElement>('#options canvas').forEach((c, n) => thumbs?.draw(c, open, choose(kit!, choice, open, n)));
@@ -173,6 +182,7 @@ function change(to: number[]) {
   keep(KEEP, writeCode(choice));
   alive?.wear(choice);
   drawPictures();
+  wallpaper();
   show();
 }
 
@@ -216,6 +226,7 @@ function use(text: string): string {
   choice = theirs(got.look ? fit(kit!, got.look) : choice);
   if (got.look) keep(KEEP, writeCode(choice));
   alive?.wear(choice);
+  wallpaper();
   welcome = got.won ? 'welcome' : 'loaded';
   copied = 'no';
   return '';
@@ -281,7 +292,7 @@ async function copy() {
 }
 
 // A mouse's wheel only goes up and down; the rows go sideways.
-for (const row of [$('#tabs'), $('#options'), $('#stances')])
+for (const row of [$('#tabs'), $('#options'), $('#stances'), $('#places')])
   row.addEventListener(
     'wheel',
     (e) => {
@@ -325,6 +336,7 @@ $('#won-form').onsubmit = (e) => {
   alive?.cheer();
 };
 $('#copy').onclick = () => void copy();
+take = new Take((kind) => photos?.open(choice, kind));
 
 show();
 try {
@@ -353,6 +365,7 @@ else {
     alive.wear(guest ?? choice);
     thumbs = new Thumbs(kit);
     photos = new PhotoBox(thumbs);
+    wallpaper();
   } catch {
     trouble = 'noDraw';
     document.body.classList.add('no-pictures');

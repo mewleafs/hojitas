@@ -33,7 +33,7 @@
         </button>
         <div class="share-menu" id="share-menu" hidden>
           <button type="button" id="share-link">Enlace</button>
-          <button type="button" class="photo" id="share-photo" aria-haspopup="dialog">Imagen</button>
+          <button type="button" class="photo" id="share-photo" aria-haspopup="dialog">Imagen o fondo</button>
         </div>
         <canvas id="hojita" role="img"></canvas>
         <p class="trouble" id="trouble" role="alert" hidden></p>
@@ -56,6 +56,19 @@
         </div>
       </section>
     </main>
+    <section class="take" aria-labelledby="take-title">
+      <div class="head">
+        <h2 id="take-title">Fondos de pantalla</h2>
+        <fieldset class="kinds" id="take-kind">
+          <legend>Para qué pantalla</legend>
+          <label><input type="radio" name="take-kind" value="movil" />Móvil</label>
+          <label><input type="radio" name="take-kind" value="pc" />PC</label>
+        </fieldset>
+      </div>
+      <div id="take-lists"></div>
+      <p class="hold">¿No se descarga? Toca el fondo para abrirlo entero y mantenlo pulsado para guardarlo.</p>
+      <p>Son un regalo para tus pantallas. Compártelos si quieres, pero no los vendas.</p>
+    </section>
     <div class="tip" id="tip" aria-hidden="true" hidden><b></b><span></span></div>
     <dialog id="won-box" aria-labelledby="won-title">
       <h2 id="won-title">Desbloquear partes</h2>
@@ -68,13 +81,22 @@
       <button type="button" class="close" id="won-close">Cerrar</button>
     </dialog>
     <dialog id="photo-box" aria-labelledby="photo-title">
-      <h2 id="photo-title">Tu imagen</h2>
+      <h2 id="photo-title">Tu Hojita, para llevar</h2>
+      <fieldset class="kinds" id="photo-kind">
+        <legend>Qué quieres</legend>
+        <label><input type="radio" name="photo-kind" value="" checked />Imagen</label>
+        <label><input type="radio" name="photo-kind" value="movil" />Fondo de móvil</label>
+        <label><input type="radio" name="photo-kind" value="pc" />Fondo de PC</label>
+      </fieldset>
       <img id="photo" alt="Tu Hojita" />
       <p id="photo-error" role="alert"></p>
-      <fieldset id="stances"><legend>Pose</legend></fieldset>
-      <label class="switch"><input type="checkbox" id="photo-hill" checked />Con fondo</label>
-      <div class="photo-do"><a id="photo-save">Guardar</a><button type="button" id="photo-send">Compartir</button></div>
-      <p class="hold">Si no se guarda, mantén pulsada la imagen.</p>
+      <fieldset class="row" id="places" hidden><legend>Lugar</legend></fieldset>
+      <fieldset class="row" id="stances"><legend>Pose</legend></fieldset>
+      <label class="switch" id="photo-hill-label"><input type="checkbox" id="photo-hill" checked />Con fondo</label>
+      <div class="keep">
+        <div class="photo-do"><a id="photo-save">Guardar</a><button type="button" id="photo-send">Compartir</button></div>
+        <p class="hold">Si no se guarda, mantén pulsada la imagen.</p>
+      </div>
       <button type="button" class="close" id="photo-close">Cerrar</button>
     </dialog>
     <template id="lock"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" /><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" /></svg></template>

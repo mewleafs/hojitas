@@ -65,6 +65,8 @@ export async function photo(stage: Stage, choice: number[], stance: Stance, back
   }
   to.imageSmoothingQuality = 'high';
   to.drawImage(whole.canvas, left, top, w, h, (SIDE - w * size) / 2, y, w * size, h * size);
-  // Not `toBlob`: browsers leave it for when they have nothing else to do, up to a second later.
-  return (await fetch(to.canvas.toDataURL('image/png'))).blob();
+  return fileOf(to.canvas);
 }
+
+/** Not `toBlob`: browsers leave it for when they have nothing else to do, up to a second later. */
+export const fileOf = async (canvas: HTMLCanvasElement): Promise<Blob> => (await fetch(canvas.toDataURL('image/png'))).blob();

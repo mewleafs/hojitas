@@ -3,3 +3,5 @@ dist/
 .DS_Store
 *.log
 .claude/
+# Pictures and notes that aren't for the page.
+local/
