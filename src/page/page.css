@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .scene :focus-visible { outline-color: var(--hill); }
 [hidden] { display: none !important; }
 
-/* The wallpapers under it show their edge, so that somebody finds them. */
+/* The way to the downloads shows under it. */
 main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: calc(100dvh - 54px); }
 
 /* The Hojita stands on the hill; the hill goes on down and holds what you choose. */
@@ -37,8 +37,8 @@ main { display: grid; grid-template-rows: minmax(270px, 1fr) auto; min-height: c
 h1 { margin: 0; font: 700 1.75rem/1.1 Fraunces, serif; letter-spacing: -0.01em; }
 header p { margin: 4px 0 0; color: var(--ink-soft); }
 /* The header lets touches through to the Hojita, but not here. */
-header a { padding: 10px 6px; margin: 0 -6px; pointer-events: auto; }
-:is(header, .next) a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+header p a { padding: 10px 6px; margin: 0 -6px; pointer-events: auto; }
+:is(header p, .next) a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .trouble { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 90px; margin: 0 auto; max-width: 34ch; text-align: center; text-wrap: balance; }
 .share { position: absolute; z-index: 3; top: max(8px, env(safe-area-inset-top)); right: 8px; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 14px; font-weight: 500; }
 .share svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -94,27 +94,40 @@ fieldset label i { position: absolute; width: 1px; height: 1px; overflow: hidden
 .next { margin: 10px 0 0; color: var(--cream-soft); text-align: center; text-wrap: balance; }
 .next a { padding: 10px 0; color: var(--cream); }
 
-.take { --side: max(16px, (100% - 1080px) / 2); position: relative; padding: 12px var(--side) max(32px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--sky); color: var(--ink); }
-.take .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
-.take h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
-.take ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 24px 12px; margin: 18px 0 0; padding: 0; list-style: none; }
-.take [data-kind='pc'] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.take li { display: grid; grid-template: auto 1fr / 1fr auto; align-items: center; gap: 0 8px; }
-.take li > :first-child { grid-column: 1 / -1; display: block; overflow: hidden; width: 100%; aspect-ratio: 6 / 13; border-radius: 18px; background: var(--far); }
-.take [data-kind='pc'] li > :first-child { aspect-ratio: 16 / 9; }
-.take img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.take img:not([src]) { visibility: hidden; }
-.take h3 { margin: 8px 0 0; font-size: 1rem; font-weight: 600; line-height: 1.2; }
-.take .group { margin-top: 28px; font: 700 1.25rem/1.15 Fraunces, serif; }
-.take [data-kind='movil'] li { grid-template-rows: auto 1fr auto; }
-.take [data-kind='movil'] li h3 { grid-column: 1 / -1; align-self: start; margin-top: 9px; }
-.take li :is(.get, button) { display: grid; place-items: center; min-height: 44px; margin-top: 8px; padding: 0 12px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; text-decoration: none; }
-.take [data-kind='movil'] li :is(.get, button) { grid-column: 1 / -1; }
-.take .own canvas { cursor: pointer; box-shadow: 0 0 0 3px var(--sky), 0 0 0 6px var(--hill); }
-.take .own button { background: var(--lime); color: var(--ink); }
-.take > p { margin: 26px 0 0; color: var(--ink-soft); text-align: center; text-wrap: balance; }
-.take > p + p { margin-top: 8px; }
-.take :focus-visible { outline-color: var(--hill); }
+/* The way to descargas.html: its edge shows under the page. */
+.more { --side: max(20px, (100% - 720px) / 2); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px var(--side) max(8px, env(safe-area-inset-bottom)); border-radius: 24px; background: var(--sky); color: var(--ink-soft); text-decoration: none; }
+.more b { margin-right: 8px; color: var(--ink); font: 700 1.125rem/1.15 Fraunces, serif; }
+.more svg, .back svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.more:focus-visible { outline-color: var(--hill); outline-offset: -5px; }
+
+/* descargas.html */
+/* The rest of the page's end stays on the hill. */
+.sheet { --side: max(16px, (100% - 1120px) / 2); padding: max(8px, env(safe-area-inset-top)) var(--side) 40px; border-radius: 0 0 28px 28px; background: var(--sky); color: var(--ink); }
+.sheet :focus-visible { outline-color: var(--hill); }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -6px; padding: 0 12px 0 4px; border-radius: 14px; color: inherit; font-weight: 500; text-decoration: none; }
+.downloads h1 { margin: 4px 0 0; }
+.downloads h2 { margin: 0; font: 700 1.375rem/1.15 Fraunces, serif; }
+.downloads .head { position: sticky; z-index: 2; top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin: 12px -16px 0; padding: 8px 16px; background: var(--sky); }
+#walls > section { margin-top: 20px; }
+#walls > section + section { margin-top: 44px; }
+#walls h3 { margin: 0; font: 700 1.25rem/1.15 Fraunces, serif; }
+#own p { margin: 4px 0 0; color: var(--ink-soft); }
+#walls ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 24px 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+#walls[data-kind='pc'] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+#walls li { min-width: 0; }
+#walls li[data-id] { display: grid; grid-template: auto 1fr / 1fr auto; align-items: center; gap: 0 8px; }
+#walls li > a:first-child { grid-column: 1 / -1; }
+#walls :is(li > a:first-child, canvas) { display: block; overflow: hidden; width: 100%; aspect-ratio: 6 / 13; border-radius: 18px; background: var(--far); box-shadow: 0 0 0 1px #24483c26; }
+#walls[data-kind='pc'] :is(li > a:first-child, canvas) { aspect-ratio: 16 / 9; }
+#walls img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#walls :is(h4, button span) { margin: 9px 0 0; font-size: 1rem; font-weight: 600; line-height: 1.2; }
+#own button { display: block; width: 100%; padding: 0; text-align: left; border-radius: 18px; }
+#own button span { display: block; }
+.get { display: grid; place-items: center; min-height: 44px; margin-top: 8px; padding: 0 14px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; text-decoration: none; }
+#walls[data-kind='movil'] li[data-id] { grid-template-rows: auto 1fr auto; }
+#walls[data-kind='movil'] :is(h4, .get) { grid-column: 1 / -1; }
+#walls[data-kind='movil'] h4 { align-self: start; }
+.sheet :is(.hold, .gift) { margin: 32px 0 0; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 
 footer { padding: 32px 16px max(36px, env(safe-area-inset-bottom)); text-align: center; }
 footer h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
@@ -165,7 +178,7 @@ dialog :focus-visible { outline-color: var(--hill); }
 #photo-box[data-kind='pc'] #places label { flex-basis: 110px; }
 #photo-box[data-kind='pc'] #places canvas { aspect-ratio: 16 / 9; }
 /* Always at hand, however low the screen is. */
-#photo-box:not([data-kind='']) .keep { position: sticky; bottom: -24px; margin: 0 -24px; padding: 8px 24px; background: var(--cream); }
+.downloads #photo-box .keep { position: sticky; bottom: -24px; margin: 0 -24px; padding: 8px 24px; background: var(--cream); }
 #photo-box .keep p { margin-top: 6px; }
 .switch { display: flex; align-items: center; justify-content: center; gap: 10px; width: max-content; min-height: 44px; margin: 0 auto 6px; font-weight: 500; cursor: pointer; }
 .switch input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--hill); cursor: pointer; }
@@ -173,6 +186,7 @@ dialog :focus-visible { outline-color: var(--hill); }
 .photo-do { display: flex; gap: 8px; }
 .photo-do > * { flex: 1; display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: var(--hill); color: var(--cream); font-weight: 600; text-decoration: none; }
 .close { display: block; min-height: 44px; margin: 4px auto -8px; padding: 0 20px; border-radius: 14px; font-weight: 500; }
+a.close { display: grid; place-items: center; width: max-content; margin-bottom: 0; color: inherit; text-underline-offset: 3px; }
 :disabled { opacity: .5; cursor: default; }
 
 /* The longest code there is still fits. */
@@ -187,8 +201,10 @@ dialog :focus-visible { outline-color: var(--hill); }
   .copy:hover:not(:disabled) { background: #e8f7ba; }
   #options label:not(.shut):hover input:not(:checked) ~ canvas { background: #41735f; }
   .row label:hover input:not(:checked) ~ canvas { background: #dde9c4; }
-  .take li :is(.get, button):hover { background: var(--hill-up); }
-  .take .own button:hover { background: #e8f7ba; }
+  .get:hover { background: var(--hill-up); }
+  .more:hover { background: #dde9c4; }
+  .back:hover { background: #24483c1a; }
+  #own button:hover canvas { box-shadow: 0 0 0 3px var(--sky), 0 0 0 6px var(--hill); }
   footer a:hover { background: #41735f; }
   footer .main a:hover { background: #e8f7ba; }
   .on-hill:hover, .tabs button:hover { background: var(--hill-up); }
@@ -204,10 +220,9 @@ dialog :focus-visible { outline-color: var(--hill); }
   .random { right: max(28px, (100% - 720px) / 2 - 12px); }
   .won { left: max(28px, (100% - 720px) / 2 - 12px); }
   .panel { padding-bottom: 28px; }
-  .take { padding-top: 14px; }
-  .take h2 { font-size: 1.75rem; }
-  .take ul { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 28px 18px; }
-  .take li :is(.get, button) { padding: 0 16px; }
+  .sheet { padding-top: 20px; }
+  .downloads h2 { font-size: 1.625rem; }
+  #walls ul { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 28px 18px; }
   .tabs { justify-content: space-between; }
   .tabs button { padding: 0 14px; }
   fieldset { gap: 12px; margin: 12px 0 18px; }

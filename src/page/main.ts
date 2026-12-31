@@ -1,44 +1,25 @@
 import { choose, fit, missing, readCode, readKit, writeCode, type Kit } from '../character/index.ts';
 import { Alive } from './alive.ts';
+import { KEEP, KEEP_WON, keep, kept } from './keep.ts';
 import { PhotoBox } from './photo-box.ts';
-import { Take } from './take.ts';
+import { sideways } from './sideways.ts';
 import { Thumbs } from './thumbs.ts';
 import { hasLocked, readPasted } from './won.ts';
 import { LINKS, WORDS } from './words.ts';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const canvas = $<HTMLCanvasElement>('#hojita');
-const KEEP = 'hojita';
-const KEEP_WON = 'hojita-won';
-
-/** A page inside an app may not be allowed to keep anything. */
-const kept = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const keep = (key: string, v: string) => {
-  try {
-    localStorage.setItem(key, v);
-  } catch {
-    // It works the same, only without remembering.
-  }
-};
 
 let kit: Kit | null = null;
 let alive: Alive | null = null;
 let thumbs: Thumbs | null = null;
 let photos: PhotoBox | null = null;
-let take: Take | null = null;
 let choice: number[] = [];
 let open = 0;
 let trouble: 'noDraw' | 'noKit' | null = null;
 let copied: 'no' | 'yes' | 'byHand' | 'linkByHand' = 'no';
 let calm = 0;
 let calmShare = 0;
-let calmTake = 0;
 /** The level reached on each of the kit's tracks. */
 let levels: number[] = [];
 /** They just came with what they won. */
@@ -149,12 +130,6 @@ function drawOptions() {
   drawPictures();
 }
 
-/** Their Hojita on the wallpaper under the page: not while they are still changing it. */
-function wallpaper() {
-  clearTimeout(calmTake);
-  calmTake = window.setTimeout(() => thumbs && take?.wear(thumbs.stage, choice), 400);
-}
-
 /** Each option on the Hojita as it is now. */
 function drawPictures() {
   document.querySelectorAll<HTMLCanvasElement>('#options canvas').forEach((c, n) => thumbs?.draw(c, open, choose(kit!, choice, open, n)));
@@ -168,6 +143,8 @@ function show() {
   $('#copy-label').textContent = guest ? t.mine : copied === 'yes' ? t.copied : t.copy;
   $('#share-label').textContent = t.share;
   $('#code').textContent = command();
+  // Theirs goes along, for browsers that remember nothing.
+  if (kit) for (const a of document.querySelectorAll<HTMLAnchorElement>('.to-downloads')) a.href = `descargas.html#${writeCode(choice)}`;
   $('#next').replaceChildren(...linked(guest ? t.guest : copied === 'yes' ? t.nextNow : copied === 'byHand' || copied === 'linkByHand' ? t[copied] : welcome ? t[welcome] : t.next));
   const hand = $<HTMLInputElement>('#by-hand');
   hand.hidden = copied !== 'byHand' && copied !== 'linkByHand';
@@ -186,7 +163,6 @@ function change(to: number[]) {
   keep(KEEP, writeCode(choice));
   alive?.wear(choice);
   drawPictures();
-  wallpaper();
   show();
 }
 
@@ -230,7 +206,6 @@ function use(text: string): string {
   choice = theirs(got.look ? fit(kit!, got.look) : choice);
   if (got.look) keep(KEEP, writeCode(choice));
   alive?.wear(choice);
-  wallpaper();
   welcome = got.won ? 'welcome' : 'loaded';
   copied = 'no';
   return '';
@@ -295,17 +270,7 @@ async function copy() {
   if (copied === 'byHand') $<HTMLInputElement>('#by-hand').select();
 }
 
-// A mouse's wheel only goes up and down; the rows go sideways.
-for (const row of [$('#tabs'), $('#options'), $('#stances'), $('#places')])
-  row.addEventListener(
-    'wheel',
-    (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || row.scrollWidth <= row.clientWidth) return;
-      e.preventDefault();
-      row.scrollLeft += e.deltaMode ? e.deltaY * 40 : e.deltaY;
-    },
-    { passive: false },
-  );
+sideways($('#tabs'), $('#options'), $('#stances'));
 // A tap anywhere else, or the page moving, puts what was told away.
 addEventListener('pointerdown', (e) => !(e.target as Element).closest('.shut') && tell(null));
 addEventListener('keydown', (e) => e.key === 'Escape' && tell(null));
@@ -340,7 +305,6 @@ $('#won-form').onsubmit = (e) => {
   alive?.cheer();
 };
 $('#copy').onclick = () => void copy();
-take = new Take((kind) => photos?.open(choice, kind));
 
 show();
 try {
@@ -369,7 +333,6 @@ else {
     alive.wear(guest ?? choice);
     thumbs = new Thumbs(kit);
     photos = new PhotoBox(thumbs);
-    wallpaper();
   } catch {
     trouble = 'noDraw';
     document.body.classList.add('no-pictures');

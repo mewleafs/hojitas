@@ -12,7 +12,7 @@ export interface Scene {
 }
 
 /** As the page shows them. */
-const ORDER = ['todas', 'barca', 'bajo-tierra', 'cucu', 'planeta', 'bosque', 'lluvia', 'primavera', 'verano', 'otono', 'nieve'];
+const ORDER = ['todas', 'barca', 'bajo-tierra', 'cucu', 'bosque', 'lluvia', 'primavera', 'verano', 'otono', 'nieve'];
 
 type Parts = Record<string, string>;
 const UP = { aL: 98, aR: 98 };
@@ -212,9 +212,6 @@ export function scenes(kit: Kit): Scene[] {
     place('lluvia', 'Dos Hojitas se resguardan de la lluvia debajo de una hoja enorme.', (p, s) => {
       p.hojita(as({ color: 'dew', body: 'drop', growth: 'leaves' }, { face: 'happy', keys: { yaw: 18, lean: 7, aL: 82, aR: -12 } }), { ...s, x: s.x - s.size * 0.4, size: s.size * 0.94 });
       p.hojita(as({ color: 'sun', body: 'bean', growth: 'bud' }, { face: 'happy', keys: { yaw: -18, lean: -7, aL: -12, aR: 82 } }), { ...s, x: s.x + s.size * 0.36, size: s.size * 0.94 });
-    }),
-    place('planeta', 'Una Hojita saluda desde su planeta, muy pequeño, entre estrellas.', (p, s) => {
-      p.hojita(as({ color: 'sun', growth: 'leaves', neck: 'scarf' }, { keys: { aR: 102, lean: -7 }, face: 'content' }), s);
     }),
     {
       id: 'primavera',

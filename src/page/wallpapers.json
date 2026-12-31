@@ -23,11 +23,6 @@
         "about": "Dos Hojitas, una rosa y grande y otra azul y pequeña, se asoman por abajo."
       },
       {
-        "id": "planeta",
-        "name": "Tu planeta",
-        "about": "Una Hojita saluda desde su planeta, muy pequeño, entre estrellas."
-      },
-      {
         "id": "bosque",
         "name": "Bosque de noche",
         "about": "Una Hojita con gorro de seta en el bosque, de noche, entre setas que brillan y luciérnagas."

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#eaf2da" />
+    <title>Descargas · Hojitas</title>
+    <meta name="description" content="Fondos de pantalla para tu móvil y tu PC, también con tu propia Hojita." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mewleafs.github.io/hojitas/descargas.html" />
+    <meta property="og:title" content="Descargas" />
+    <meta property="og:description" content="Fondos de pantalla para tu móvil y tu PC, también con tu propia Hojita." />
+    <meta property="og:image" content="https://mewleafs.github.io/hojitas/card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Una Hojita verde saludando" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon-phone.png" />
+    <link rel="preload" href="/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/page/page.css" />
+  </head>
+  <body class="downloads">
+    <div class="sheet">
+      <header>
+        <a class="back" href="./">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          Tu Hojita
+        </a>
+        <h1>Descargas</h1>
+      </header>
+      <!-- One section for each kind of thing to download. -->
+      <section aria-labelledby="walls-title">
+        <div class="head">
+          <h2 id="walls-title">Fondos de pantalla</h2>
+          <fieldset class="kinds" id="walls-kind">
+            <legend>Para qué pantalla</legend>
+            <label><input type="radio" name="walls-kind" value="movil" />Móvil</label>
+            <label><input type="radio" name="walls-kind" value="pc" />PC</label>
+          </fieldset>
+        </div>
+        <div id="walls">
+          <section id="own" aria-labelledby="own-title" hidden>
+            <h3 id="own-title">Con tu Hojita</h3>
+            <p>Elige un lugar y luego su pose.</p>
+            <ul></ul>
+          </section>
+        </div>
+        <p class="hold">¿No se descarga? Toca el fondo para abrirlo entero y mantenlo pulsado para guardarlo.</p>
+      </section>
+      <p class="gift">Son un regalo para tus pantallas. Compártelos si quieres, pero no los vendas.</p>
+    </div>
+    <footer>
+      <h2>Hecho por Mewleafs</h2>
+      <p>VTuber, streams y videos</p>
+      <ul>
+        <li class="main"><a href="https://www.twitch.tv/mewleafs" target="_blank" rel="noopener">Twitch</a></li>
+        <li class="main"><a href="https://www.youtube.com/channel/UC6tHI6386L1s6d5eGXTPDuA" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="https://x.com/mewleafs" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://instagram.com/mewleafs" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://bsky.app/profile/mewleafs.bsky.social" target="_blank" rel="noopener">Bluesky</a></li>
+      </ul>
+    </footer>
+    <dialog id="photo-box" aria-labelledby="photo-title">
+      <h2 id="photo-title">Tu Hojita de fondo</h2>
+      <fieldset class="kinds" id="photo-kind">
+        <legend>Para qué pantalla</legend>
+        <label><input type="radio" name="photo-kind" value="movil" />Móvil</label>
+        <label><input type="radio" name="photo-kind" value="pc" />PC</label>
+      </fieldset>
+      <img id="photo" alt="Tu Hojita" />
+      <p id="photo-error" role="alert"></p>
+      <fieldset class="row" id="places"><legend>Lugar</legend></fieldset>
+      <fieldset class="row" id="stances"><legend>Pose</legend></fieldset>
+      <div class="keep">
+        <div class="photo-do"><a id="photo-save">Guardar</a><button type="button" id="photo-send">Compartir</button></div>
+        <p class="hold">Si no se guarda, mantén pulsada la imagen.</p>
+      </div>
+      <button type="button" class="close" id="photo-close">Cerrar</button>
+    </dialog>
+    <script type="module" src="/src/page/downloads.ts"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-/** The box where they choose how their Hojita's picture or wallpaper is, see it and keep it. */
+/** The box where they choose how their Hojita's picture (index.html) or wallpaper (descargas.html) is, see it and keep it. */
 import { fileOf, photo } from './photo.ts';
 import { STANCES } from './poses.ts';
 import { sign } from './sign.ts';
@@ -10,7 +10,8 @@ const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector
 
 export class PhotoBox {
   private box = $<HTMLDialogElement>('#photo-box');
-  private hill = $<HTMLInputElement>('#photo-hill');
+  /** Only pictures can go without a background. */
+  private hill = document.querySelector<HTMLInputElement>('#photo-hill');
   private thumbs: Thumbs;
   private choice: number[] = [];
   private stance = 0;
@@ -24,8 +25,8 @@ export class PhotoBox {
   constructor(thumbs: Thumbs) {
     this.thumbs = thumbs;
     this.row($('#stances'), STANCES, (n) => (this.stance = n));
-    for (const input of document.querySelectorAll<HTMLInputElement>('#photo-kind input')) input.onchange = () => ((this.kind = input.value as Kind | ''), void this.show());
-    this.hill.onchange = () => void this.take();
+    for (const input of document.querySelectorAll<HTMLInputElement>('#photo-kind input')) input.onchange = () => ((this.kind = input.value as Kind), void this.show());
+    if (this.hill) this.hill.onchange = () => void this.take();
     $('#photo-close').onclick = () => this.box.close();
     this.box.onclick = (e) => {
       if (e.target === this.box) this.box.close();
@@ -54,10 +55,13 @@ export class PhotoBox {
     );
   }
 
-  open(choice: number[], kind: Kind | '' = '') {
+  open(choice: number[], kind: Kind | '' = '', place = 0, stance = this.stance) {
     this.choice = choice;
+    this.stance = stance;
+    document.querySelectorAll<HTMLInputElement>('#stances input')[stance].checked = true;
     this.kind = kind;
-    $<HTMLInputElement>(`#photo-kind input[value='${kind}']`).checked = true;
+    this.place = place;
+    if (kind) $<HTMLInputElement>(`#photo-kind input[value='${kind}']`).checked = true;
     this.box.showModal();
     this.box.scrollTop = 0;
     this.box.querySelectorAll<HTMLCanvasElement>('#stances canvas').forEach((c, n) => this.thumbs.stand(c, STANCES[n], choice));
@@ -68,14 +72,15 @@ export class PhotoBox {
   private async show() {
     const { kind } = this;
     this.box.dataset.kind = kind;
-    $('#places').hidden = !kind;
-    $('#photo-hill-label').hidden = !!kind;
     void this.take();
     if (!kind) return;
     try {
       const { paint, PLACES } = await import('./wallpaper.ts');
       const row = $('#places');
       if (!row.querySelector('canvas')) this.row(row, PLACES, (n) => (this.place = n));
+      const chosen = row.querySelectorAll('input')[this.place];
+      chosen.checked = true;
+      chosen.parentElement!.scrollIntoView({ inline: 'center', block: 'nearest' });
       if (kind !== this.kind) return;
       row.querySelectorAll('canvas').forEach((c, n) => {
         [c.width, c.height] = kind === 'pc' ? [320, 180] : [180, 390];
@@ -91,7 +96,7 @@ export class PhotoBox {
     const { kind, place, choice, hill } = this;
     const stance = STANCES[this.stance];
     const { stage } = this.thumbs;
-    if (!kind) return new File([await photo(stage, choice, stance, hill.checked)], hill.checked ? 'hojita.png' : 'hojita-sin-fondo.png', { type: 'image/png' });
+    if (!kind) return new File([await photo(stage, choice, stance, !!hill?.checked)], hill?.checked ? 'hojita.png' : 'hojita-sin-fondo.png', { type: 'image/png' });
     const { paint, sizeOf, PLACES } = await import('./wallpaper.ts');
     const canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = sizeOf(kind);
@@ -116,7 +121,7 @@ export class PhotoBox {
     this.url = URL.createObjectURL(file);
     const picture = $<HTMLImageElement>('#photo');
     picture.src = this.url;
-    picture.classList.toggle('alone', !this.kind && !this.hill.checked);
+    picture.classList.toggle('alone', !this.kind && !this.hill?.checked);
     const save = $<HTMLAnchorElement>('#photo-save');
     save.href = this.url;
     save.download = file.name;

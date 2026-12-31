@@ -1,6 +1,6 @@
 # Wallpapers
 
-Under the page ("Fondos de pantalla") and in the box "Tu Hojita, para llevar". A gift for viewers: personal use, not for selling.
+On a page of their own, `descargas.html`: with the viewer's own Hojita first, then the ready-made ones in groups. A gift for viewers: personal use, not for selling.
 
 | | |
 |---|---|
@@ -8,7 +8,8 @@ Under the page ("Fondos de pantalla") and in the box "Tu Hojita, para llevar". A
 | `src/page/places.ts` | Six places for the viewer's own Hojita, with any pose |
 | `src/page/sign.ts` | The streamer's channel, small, on every picture with a background; one without has none, for stickers and profiles |
 | `src/page/wallpaper.ts` | Their size (that of the screen they are on, when it is the kind they asked for), loaded only when needed |
-| `src/page/take.ts`, `wallpapers.json` | The part under the page and what is in it, in groups. The names of groups show once there are two |
+| `descargas.html`, `src/page/downloads.ts`, `wallpapers.json` | The page, and the ready-made ones on it, in groups. The first page's link brings their Hojita along (`#H…`), for browsers that remember nothing |
+| `src/page/photo-box.ts` | The box to choose place and pose, there; on the first page the same box makes pictures only |
 | `src/making/scenes.ts` | The ready-made ones: who stands where, and places only they have. Not part of the page |
 | `public/fondos` | `<id>-movil.png` 1440 x 3120, `<id>-pc.png` 3840 x 2160, and in `vista` the small ones the page shows. A test checks that files and list agree |
 
@@ -33,4 +34,6 @@ To look at one while changing it: `pnpm dev`, then `/wallpapers.html?kind=movil&
 
 `download` works in browsers. Browsers inside apps may do nothing with it: so the picture itself is a plain link that opens it, to hold it down, and a line on phones says so. The viewer's own is a `blob:` address, which those browsers refuse more often; there it is the picture in the box that is held down, or "Compartir". Not tried in the Twitch app yet.
 
-The page loads none of this when it opens: the small pictures come when somebody scrolls there, the painting (6 KB) with them.
+The first page loads none of this. On the downloads page the small pictures come when somebody scrolls near them.
+
+**Another kind of thing** (a set of cursors for Windows is the next idea): a `section` of its own in `descargas.html`, beside the wallpapers, with an `h2`. Once there are two, links to them go under the title.

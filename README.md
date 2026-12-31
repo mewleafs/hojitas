@@ -12,7 +12,7 @@ pnpm test
 
 ## Wallpapers
 
-Under the page are wallpapers for phones and PCs, and the box with the picture of a viewer's own Hojita makes them of it too. `pnpm wallpapers` paints the ready-made ones again. How it works: [docs/wallpapers.md](docs/wallpapers.md).
+`descargas.html` has wallpapers for phones and PCs, ready-made and with a viewer's own Hojita. `pnpm wallpapers` paints the ready-made ones again. How it works: [docs/wallpapers.md](docs/wallpapers.md).
 
 They are a gift for personal use: share them, but don't sell them.
 

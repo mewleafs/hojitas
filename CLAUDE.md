@@ -21,6 +21,7 @@ The page where viewers make their own Hojita (the little sprout that stands for 
 - **Links**: `?u=P…` opens what was won and `?h=H…` a Hojita to go on changing (the bot's link has both); `#H…` only shows somebody's, from the share button. `?u=TODAS` opens everything, on the page only.
 - `public/card.png` is the picture of shared links, a screenshot of `card.html` (how is written in it): make it again when the first Hojita changes.
 - **Poses** (`src/page/poses.ts`) are only for the picture people keep (`photo-box.ts`): they aren't in the code, so Leafs Live knows nothing of them. A pose moves the body, never the face: it has to look right with every face.
+- **Two pages**: `index.html` makes the Hojita, `descargas.html` has all there is to download (their own Hojita as a wallpaper too). Whatever people take home goes there, each kind in a section.
 - **Wallpapers**: [docs/wallpapers.md](docs/wallpapers.md) before changing one or adding a set. `src/page/places.ts` has the places for the viewer's own Hojita, `src/making/scenes.ts` the ready-made ones; `pnpm wallpapers` writes their files, never by hand.
 - **Parts to win**: an option's `needs` in `scripts/slots.ts` is the only place that says it. **A new part that locks something**: add it there, `pnpm kit`, and tell the streamer to add the new kit file in Leafs Live's widget, or it is locked on the page and unknown on stream. Never lock what is already free (a test checks it).
 - A kit is public: only shapes made by the workshop's recipes, nothing from bought assets.
