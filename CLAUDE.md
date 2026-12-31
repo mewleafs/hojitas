@@ -2,7 +2,7 @@
 
 The page where viewers make their own Hojita (the little sprout that stands for Mewleafs' community), and the renderer that draws them. One character with parts to choose, not many characters.
 
-**Status:** the renderer, the code format and the page with every part, online at `mewleafs.github.io/hojitas`. `bench.html` is the renderer's test page. What's next: [docs/BACKLOG.md](docs/BACKLOG.md).
+**Status:** the renderer, the code format and the page with every part, online at `hojitas.mewleafs.com`. `bench.html` is the renderer's test page. What's next: [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## How it fits together
 

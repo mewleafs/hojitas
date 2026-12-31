@@ -204,7 +204,7 @@ const kit: Kit = {
   slots,
   tracks: TRACKS,
   command: 'hojita',
-  page: 'https://mewleafs.github.io/hojitas/',
+  page: 'https://hojitas.mewleafs.com/',
 };
 const text = JSON.stringify(kit);
 writeFileSync(to, text);
