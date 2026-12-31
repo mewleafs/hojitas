@@ -1,8 +1,15 @@
+/** Where a name in [ ] goes to. */
+export const LINKS: Record<string, string> = {
+  Mewleafs: 'https://www.twitch.tv/mewleafs',
+  Twitch: 'https://www.twitch.tv/mewleafs',
+  YouTube: 'https://www.youtube.com/channel/UC6tHI6386L1s6d5eGXTPDuA',
+};
+
 export const WORDS = {
   copy: 'Copiar mi código',
   copied: '¡Copiado!',
-  next: 'Luego pégalo en el chat de Mewleafs, en Twitch o en YouTube.',
-  nextNow: 'Ahora pégalo en el chat de Mewleafs, en Twitch o en YouTube.',
+  next: 'Luego pégalo en el chat de Mewleafs, en [Twitch] o en [YouTube].',
+  nextNow: 'Ahora pégalo en el chat de Mewleafs, en [Twitch] o en [YouTube].',
   byHand: 'No se pudo copiar solo. Mantén pulsado el código, cópialo y pégalo en el chat.',
   /** After what to do for it. */
   level: '{track}, nivel {level}.',
@@ -18,7 +25,7 @@ export const WORDS = {
   withYours: 'Con tu Hojita',
   makeMine: 'Hacer el mío',
   shareTitle: 'Mi Hojita',
-  guest: 'Alguien te ha compartido su Hojita.',
+  guest: 'Alguien te ha compartido su Hojita. Las Hojitas viven en los streams de [Mewleafs].',
   mine: 'Hacer la mía',
   picture: 'Tu Hojita: {parts}',
   noDraw: 'Este navegador no puede dibujar tu Hojita, pero tu código funciona igual.',

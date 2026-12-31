@@ -1,6 +1,7 @@
 /** The box where they choose how their Hojita's picture or wallpaper is, see it and keep it. */
 import { fileOf, photo } from './photo.ts';
 import { STANCES } from './poses.ts';
+import { sign } from './sign.ts';
 import type { Thumbs } from './thumbs.ts';
 import type { Kind } from './wallpaper.ts';
 import { WORDS } from './words.ts';
@@ -95,6 +96,7 @@ export class PhotoBox {
     const canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = sizeOf(kind);
     paint(canvas, stage, choice, stance, place);
+    await sign(canvas);
     return new File([await fileOf(canvas)], `mi-hojita-${PLACES[place].id}-${kind}.png`, { type: 'image/png' });
   }
 

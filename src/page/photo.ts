@@ -1,6 +1,7 @@
 /** A picture of a Hojita to keep: on the page's hill, or alone with nothing behind it. */
 import { Swing, type Stage } from '../character/index.ts';
 import { standing, type Stance } from './poses.ts';
+import { sign } from './sign.ts';
 
 /** Pixels each side of the picture has. */
 const SIDE = 1080;
@@ -65,6 +66,8 @@ export async function photo(stage: Stage, choice: number[], stance: Stance, back
   }
   to.imageSmoothingQuality = 'high';
   to.drawImage(whole.canvas, left, top, w, h, (SIDE - w * size) / 2, y, w * size, h * size);
+  // Alone it's for stickers and profiles.
+  if (background) await sign(to.canvas);
   return fileOf(to.canvas);
 }
 

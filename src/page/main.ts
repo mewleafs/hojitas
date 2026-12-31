@@ -4,7 +4,7 @@ import { PhotoBox } from './photo-box.ts';
 import { Take } from './take.ts';
 import { Thumbs } from './thumbs.ts';
 import { hasLocked, readPasted } from './won.ts';
-import { WORDS } from './words.ts';
+import { LINKS, WORDS } from './words.ts';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const canvas = $<HTMLCanvasElement>('#hojita');
@@ -51,6 +51,10 @@ const needOf = (slot: number, option: number) => missing(kit!, kit!.slots.map((_
 /** The choice without what isn't theirs. */
 const theirs = (to: number[]) => to.map((n, i) => (needOf(i, n) ? 0 : n));
 const fill = (text: string, words: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(words[k]));
+
+/** A text whose names in [ ] are links. */
+const linked = (text: string) =>
+  text.split(/\[(\w+)\]/).map((part, i) => (i % 2 ? Object.assign(document.createElement('a'), { href: LINKS[part], target: '_blank', rel: 'noopener', textContent: part }) : part));
 
 const command = () => `!${kit?.command ?? 'hojita'} ${writeCode(choice)}`;
 
@@ -164,7 +168,7 @@ function show() {
   $('#copy-label').textContent = guest ? t.mine : copied === 'yes' ? t.copied : t.copy;
   $('#share-label').textContent = t.share;
   $('#code').textContent = command();
-  $('#next').textContent = guest ? t.guest : copied === 'yes' ? t.nextNow : copied === 'byHand' || copied === 'linkByHand' ? t[copied] : welcome ? t[welcome] : t.next;
+  $('#next').replaceChildren(...linked(guest ? t.guest : copied === 'yes' ? t.nextNow : copied === 'byHand' || copied === 'linkByHand' ? t[copied] : welcome ? t[welcome] : t.next));
   const hand = $<HTMLInputElement>('#by-hand');
   hand.hidden = copied !== 'byHand' && copied !== 'linkByHand';
   hand.value = copied === 'linkByHand' ? link() : command();

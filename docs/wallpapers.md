@@ -6,6 +6,7 @@ Under the page ("Fondos de pantalla") and in the box "Tu Hojita, para llevar". A
 |---|---|
 | `src/page/paint.ts` | What they are painted with: flat shapes like the page's hill, and Hojitas. The short side of a picture is always 1000, so a place fits every screen |
 | `src/page/places.ts` | Six places for the viewer's own Hojita, with any pose |
+| `src/page/sign.ts` | The streamer's channel, small, on every picture with a background; one without has none, for stickers and profiles |
 | `src/page/wallpaper.ts` | Their size (that of the screen they are on, when it is the kind they asked for), loaded only when needed |
 | `src/page/take.ts`, `wallpapers.json` | The part under the page and what is in it, in groups. The names of groups show once there are two |
 | `src/making/scenes.ts` | The ready-made ones: who stands where, and places only they have. Not part of the page |
@@ -18,7 +19,7 @@ pnpm wallpapers:add <folder>       puts a set of finished pictures on the page, 
 
 To look at one while changing it: `pnpm dev`, then `/wallpapers.html?kind=movil&name=bosque` (`kind=pc`; `own` for the six places).
 
-**A set of finished pictures**: a folder with `movil/<id>.png`, `pc/<id>.png` (the sizes above) and `list.json`: `{ "name": "...", "items": [{ "id": "...", "name": "...", "about": "what is on it" }] }`. The same name again replaces the set. Everything in it is public with the next push.
+**A set of finished pictures**: a folder with `movil/<id>.png`, `pc/<id>.png` (the sizes above) and `list.json`: `{ "name": "...", "items": [{ "id": "...", "name": "...", "about": "what is on it" }] }`. The same name again replaces the set. They are put there as they are, so sign them before. Everything in it is public with the next push.
 
 ## What makes a good one
 
