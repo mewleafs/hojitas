@@ -57,7 +57,7 @@ async function play(row: HTMLElement, figure: HojitaFigure) {
 export async function showCursors(section: HTMLElement, stage: Stage, choice: number[]) {
   const phone = matchMedia('(pointer: coarse)').matches && !/Windows/.test(navigator.userAgent);
   const mine = choice.some((n) => n);
-  const sets = [...(mine ? [{ title: 'Con tu Hojita', name: 'Mi Hojita', choice }] : []), { title: 'Con la Hojita de siempre', name: 'Hojita', choice: [] as number[] }];
+  const sets = [...(mine ? [{ title: 'Con tu Hojita', name: 'Mi Hojita', choice }] : []), { title: 'Con la Hojita por defecto', name: 'Hojita', choice: [] as number[] }];
   const list = section.querySelector('ul')!;
   const rows = sets.map((set) => {
     const figure = new HojitaFigure(stage, set.choice);
