@@ -21,14 +21,17 @@ The page where viewers make their own Hojita (the little sprout that stands for 
 - **Links**: `?u=P…` opens what was won and `?h=H…` a Hojita to go on changing (the bot's link has both); `#H…` only shows somebody's, from the share button. `?u=TODAS` opens everything, on the page only.
 - `public/card.png` is the picture of shared links, a screenshot of `card.html` (how is written in it): make it again when the first Hojita changes.
 - **Poses** (`src/page/poses.ts`) are only for the picture people keep (`photo-box.ts`): they aren't in the code, so Leafs Live knows nothing of them. A pose moves the body, never the face: it has to look right with every face.
+- **Wallpapers**: [docs/wallpapers.md](docs/wallpapers.md) before changing one or adding a set. `src/page/places.ts` has the places for the viewer's own Hojita, `src/making/scenes.ts` the ready-made ones; `pnpm wallpapers` writes their files, never by hand.
 - **Parts to win**: an option's `needs` in `scripts/slots.ts` is the only place that says it. **A new part that locks something**: add it there, `pnpm kit`, and tell the streamer to add the new kit file in Leafs Live's widget, or it is locked on the page and unknown on stream. Never lock what is already free (a test checks it).
 - A kit is public: only shapes made by the workshop's recipes, nothing from bought assets.
 - Leafs Live is for any streamer, so the format is called `character-kit` and nothing in it says Hojita.
 
 ## Rules
 
+- Sub emotes and badges are what subscribers pay for: never as a free download.
 - The page is in Spanish only (the streamer's content is).
 - It must work on a phone: most viewers will open it from the Twitch app.
 - **A push to `main` puts the page online** (`.github/workflows/publish.yml`): only when the streamer says so.
 - Checks: `pnpm typecheck`, `pnpm test`, and look at `bench.html`.
+- `local/` is ignored by git: pictures and notes that aren't for the page. Nothing from it is copied elsewhere in here, and `git status` is read before every commit of pictures.
 - This repository is public: no names, addresses or paths of the user, no Claude co-author.
