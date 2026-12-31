@@ -36,4 +36,4 @@ To look at one while changing it: `pnpm dev`, then `/wallpapers.html?kind=movil&
 
 The first page loads none of this. On the downloads page the small pictures come when somebody scrolls near them.
 
-**Another kind of thing** (a set of cursors for Windows is the next idea): a `section` of its own in `descargas.html`, beside the wallpapers, with an `h2`. Once there are two, links to them go under the title.
+**Another kind of thing**: a `section` of its own in `descargas.html`, beside the wallpapers, with an `h2`, as the [cursors](cursors.md) have.

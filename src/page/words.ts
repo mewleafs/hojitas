@@ -22,6 +22,7 @@ export const WORDS = {
   noPhoto: 'No se pudo hacer la imagen. Inténtalo otra vez.',
   linkByHand: 'No se pudo copiar solo. Mantén pulsado el enlace y cópialo.',
   download: 'Descargar',
+  noCursors: 'No se pudo. Otra vez',
   shareTitle: 'Mi Hojita',
   guest: 'Alguien te ha compartido su Hojita. Las Hojitas viven en los streams de [Mewleafs].',
   mine: 'Hacer la mía',

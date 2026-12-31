@@ -11,6 +11,7 @@
     "kit": "node scripts/make-kit.ts",
     "wallpapers": "node scripts/make-wallpapers.ts",
     "wallpapers:add": "node scripts/add-wallpapers.ts",
+    "cursors": "node scripts/make-cursors.ts",
     "test": "node --test \"tests/*.test.ts\""
   },
   "devDependencies": {

@@ -129,6 +129,26 @@ fieldset label i { position: absolute; width: 1px; height: 1px; overflow: hidden
 #walls[data-kind='movil'] h4 { align-self: start; }
 .sheet :is(.hold, .gift) { margin: 32px 0 0; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 
+#cursors { margin-top: 56px; }
+#cursors > p { margin: 4px 0 0; color: var(--ink-soft); }
+#cursors > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px 18px; margin: 16px 0 0; padding: 0; list-style: none; }
+#cursors > ul li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; max-width: 551px; }
+#cursors h3 { margin: 8px 0 0; font-size: 1rem; font-weight: 600; line-height: 1.2; }
+.tray { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 64px); justify-content: space-evenly; gap: 20px 12px; min-height: 196px; padding: 24px 12px; border-radius: 18px; background: var(--cream); box-shadow: 0 0 0 1px #24483c26; }
+.tray canvas { width: 64px; height: 64px; }
+#cursors .get { min-width: 116px; font-variant-numeric: tabular-nums; }
+#cursors details { margin-top: 20px; max-width: 68ch; }
+#cursors summary { display: list-item; width: max-content; padding: 10px 0; font-weight: 600; cursor: pointer; }
+#cursors ol { margin: 4px 0 0; padding-left: 1.4em; }
+#cursors ol li + li { margin-top: 6px; }
+#cursors details p { margin: 12px 0 0; }
+.to-pc { display: none; margin-top: 16px; }
+.to-pc p { margin: 0; }
+/* Nothing to install there. */
+.phone :is(ul .get, details) { display: none; }
+.phone .to-pc { display: block; }
+.phone .to-pc .get { width: 100%; }
+
 footer { padding: 32px 16px max(36px, env(safe-area-inset-bottom)); text-align: center; }
 footer h2 { margin: 0; font: 700 1.5rem/1.15 Fraunces, serif; }
 footer p { margin: 6px 0 0; color: var(--cream-soft); }

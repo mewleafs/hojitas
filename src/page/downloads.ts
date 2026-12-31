@@ -1,4 +1,4 @@
-/** The page of things to download (descargas.html): wallpapers with the viewer's own Hojita, then the ready-made ones in groups. */
+/** The page of things to download (descargas.html): wallpapers with the viewer's own Hojita, then the ready-made ones in groups, and cursors. */
 import { fit, readCode, readKit } from '../character/index.ts';
 import { KEEP, kept } from './keep.ts';
 import { PhotoBox } from './photo-box.ts';
@@ -72,6 +72,7 @@ async function own() {
     $('#own ul').append(el('li', {}, button));
     return picture;
   });
+  void import('./cursors.ts').then(({ showCursors }) => showCursors($('#cursors'), thumbs.stage, choice)).catch(() => ($('#cursors').hidden = true));
   let turn = 0;
   paintOwn = async () => {
     const mine = ++turn;
