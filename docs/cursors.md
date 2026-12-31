@@ -31,6 +31,6 @@ To look at them while changing something: `pnpm dev`, then `/cursors.html?code=H
 - Several sizes in one file: it takes the one that fits the screen and the size chosen in the settings. Still ones have 32, 48, 64, 96 and 128 pixels.
 - **Moving ones stop at 96**: with 128 as a fifth size Windows 11 refuses the whole file without saying why (`MOST` in `files.ts`).
 - The installer copies to `C:\Windows\Cursors`, so it asks for permission. It adds the set to the list in the mouse settings and changes nothing until it is chosen there. Plain letters only.
-- Tried on Windows 11: every file loads at every size, and Windows' own reader takes the installer. Not tried: a whole installation, and Windows 10.
+- Tried on Windows 11: every file loads at every size. The whole installation too (2026-12-31): Install, the permission, the files in `C:\Windows\Cursors`, the scheme in the list and the mouse settings opened by themselves; with the scheme's paths set and the pointers reloaded, all 17 are in use. Choosing it by hand in that window was not tried, nor Windows 10.
 
 On a phone there is nothing to install, so the section offers a link to send to one's PC, with their Hojita in it.
