@@ -57,7 +57,7 @@ INSTALAR
 2. En la carpeta extraida, clic derecho en "Instalar.inf" y elige "Instalar".
    En Windows 11 puede estar en "Mostrar más opciones".
 3. Windows pide permiso y abre las propiedades del mouse.
-   En "Esquema", elige "${name}" y pulsa "Aceptar".
+   En "Esquema", elige "${name}" y haz clic en "Aceptar".
 
 ¿SE VE MUY PEQUEÑO?
 Configuración > Accesibilidad > Puntero del mouse y entrada táctil > Tamaño.

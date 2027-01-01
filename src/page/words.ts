@@ -10,7 +10,7 @@ export const WORDS = {
   copied: '¡Copiado!',
   next: 'Luego pégalo en el chat de Mewleafs, en [Twitch] o en [YouTube].',
   nextNow: 'Ahora pégalo en el chat de Mewleafs, en [Twitch] o en [YouTube].',
-  byHand: 'No se pudo copiar solo. Mantén pulsado el código, cópialo y pégalo en el chat.',
+  byHand: 'No se pudo copiar solo. Mantén presionado el código, cópialo y pégalo en el chat.',
   /** After what to do for it. */
   level: '{track}, nivel {level}.',
   reached: 'Vas por el nivel {level}.',
@@ -20,7 +20,7 @@ export const WORDS = {
   share: 'Compartir',
   shared: '¡Copiado!',
   noPhoto: 'No se pudo hacer la imagen. Inténtalo otra vez.',
-  linkByHand: 'No se pudo copiar solo. Mantén pulsado el enlace y cópialo.',
+  linkByHand: 'No se pudo copiar solo. Mantén presionado el enlace y cópialo.',
   download: 'Descargar',
   noCursors: 'No se pudo. Otra vez',
   shareTitle: 'Mi Hojita',
