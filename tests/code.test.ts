@@ -119,8 +119,10 @@ test("a season's parts are a surprise until its first day, and say when they com
   const out = (id: string, ...days: string[]) => days.map((d) => isOut(track(id), d));
   assert.deepEqual(out('halloween', '2027-10-23', '2027-10-24', '2027-11-01', '2028-01-01'), [false, true, true, true]);
   assert.deepEqual(out('summer', '2027-01-01', '2027-12-20', '2027-12-21'), [false, false, true]);
-  // The streamer hasn't said when.
-  assert.deepEqual(out('birthday', '2027-01-01', '2030-12-31'), [false, false]);
+  assert.deepEqual(out('birthday', '2027-05-31', '2027-06-01'), [false, true]);
+  assert.deepEqual(out('anniversary', '2027-08-31', '2027-09-01'), [false, true]);
+  // One whose days aren't known yet.
+  assert.equal(isOut({ ...track('birthday'), since: '', days: undefined }, '2030-12-31'), false);
   assert.deepEqual(out('chatter', '2026-01-01'), [true]);
   assert.deepEqual(['2027-10-24', '2027-10-31', '2027-11-01', '2028-10-23'].map((d) => when(track('halloween'), d)), ['Hasta el 31 de octubre.', 'Hasta el 31 de octubre.', 'Vuelve en octubre.', 'Vuelve en octubre.']);
   // Over New Year's.

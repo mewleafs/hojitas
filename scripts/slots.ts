@@ -58,8 +58,8 @@ export const TRACKS: Track[] = [
   season('pride', 'Con orgullo', 'Ven a 3 streams en el mes del Orgullo', '2027-06-01', ['06-01', '06-30']),
   season('fiestasPatrias', 'Tiki tiki ti', 'Escribe un mensaje en el chat en Fiestas Patrias', '2027-09-14', ['09-14', '09-20']),
   season('halloween', 'Dulce o travesura', 'Escribe un mensaje en el chat en los días de Halloween', '2027-10-24', ['10-24', '10-31']),
-  season('birthday', 'Vine por la torta', 'Ven a 3 streams en el mes del cumpleaños de Mewleafs'),
-  season('anniversary', 'Esto es culpa tuya', 'Ven a 3 streams en el mes del aniversario del canal'),
+  season('birthday', 'Vine por la torta', 'Ven a 3 streams en el mes del cumpleaños de Mewleafs', '2027-06-01', ['06-01', '06-30']),
+  season('anniversary', 'Esto es culpa tuya', 'Ven a 3 streams en el mes del aniversario del canal', '2027-09-01', ['09-01', '09-30']),
   // Not in the summer of 2026-27, half over when this was made (the streamer, 2027-01-01).
   season('summer', 'Verano', 'Ven a 6 streams en verano', '2027-12-21', ['12-21', '03-20']),
   season('autumn', 'Otoño', 'Ven a 6 streams en otoño', '2027-03-21', ['03-21', '06-20']),

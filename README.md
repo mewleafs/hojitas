@@ -37,7 +37,7 @@ Parts won by being in the stream between two days of the year, one of Leafs Live
 - From that day on everybody does, locked, with what to do for it and until when.
 - After its last day they stay, locked, and say the month they come back. Who won them keeps them.
 
-`season()` in `scripts/slots.ts` has each one: its key in Leafs Live, its name there, what to do, `since` and its days of every year. One without `since` (the birthday, the anniversary) waits for the streamer to say its month: add both then, and `pnpm kit`. Days moved in Leafs Live aren't known here: its parts are still seen from `since` on. `?u=TODAS` shows them all, also the ones still to come: careful with it on stream. The kit is public, so the curious can find them in it.
+`season()` in `scripts/slots.ts` has each one: its key in Leafs Live, its name there, what to do, `since` and its days of every year. One without `since` waits for the streamer to say when it is: add both then, and `pnpm kit`. Days moved in Leafs Live aren't known here: its parts are still seen from `since` on. `?u=TODAS` shows them all, also the ones still to come: careful with it on stream. The kit is public, so the curious can find them in it.
 
 ## The code
 
