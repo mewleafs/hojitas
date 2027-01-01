@@ -23,7 +23,7 @@ Parts won by watching a game being played: usually one for the first stream of i
 To add one, in `scripts/slots.ts`:
 
 1. At the end of `TRACKS`: `game('minecraft', 'Minecraft', '27471')`, with the category's ID on Twitch, and its steps if they aren't 1 and 3. They are for good once the page is online.
-2. Its parts at the end of their slots, with `needs: { track: 'minecraft', level: 1 }` and `level: 2`. Shapes inspired by the game, never its characters or its logo.
+2. Its parts at the end of their slots, with a `full` name when the short one says too little in chat (*De chumbo*: `full: 'Gorro de chumbo'`), with `needs: { track: 'minecraft', level: 1 }` and `level: 2`. Shapes inspired by the game, never its characters or its logo.
 3. The same in `tests/codes.json` (`tracks`, `counts`, `games`, `options`), then `pnpm kit` and `pnpm test`.
 4. The page goes online, and the new kit file goes in Leafs Live's Characters widget, both before that stream.
 

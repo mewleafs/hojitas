@@ -8,10 +8,13 @@ import type { Track } from '../src/character/kit.ts';
  *
  * `needs` locks an option until a viewer reaches a level of one of `TRACKS`: a new part says it from
  * the start. Never lock one that was free: somebody is wearing it.
+ * `full` is its name away from its slot, for Leafs Live's chat and alerts (*Gorro de chumbo*): a part
+ * to win has one when its `name` says too little alone.
  */
 export interface Choice {
   id: string;
   name: string;
+  full?: string;
   colors?: { body: string; limbs: string };
   needs?: { track: string; level: number };
 }
@@ -109,10 +112,10 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'holly', name: 'Acebo' },
       { id: 'bare', name: 'Sin hojas' },
       { id: 'sweethearts', name: 'Corazones', needs: { track: 'valentine', level: 1 } },
-      { id: 'firework', name: 'Fuegos', needs: { track: 'newYear', level: 1 } },
+      { id: 'firework', name: 'Fuegos', full: 'Fuegos artificiales', needs: { track: 'newYear', level: 1 } },
       { id: 'apple', name: 'Manzana', needs: { track: 'guildWars2', level: 1 } },
       { id: 'hojandante', name: 'Hojandante', needs: { track: 'guildWars2', level: 6 } },
-      { id: 'hojacat', name: 'Gatuno', needs: { track: 'guildWars2', level: 7 } },
+      { id: 'hojacat', name: 'Gatuno', full: 'Hojandante gatuno', needs: { track: 'guildWars2', level: 7 } },
     ],
   },
   {
@@ -126,15 +129,15 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'crown', name: 'Corona', needs: { track: 'earlyBird', level: 4 } },
       { id: 'mushroom', name: 'Seta', needs: { track: 'loyal', level: 4 } },
       { id: 'nightcap', name: 'De dormir' },
-      { id: 'beanie', name: 'De lana', needs: { track: 'chatter', level: 5 } },
+      { id: 'beanie', name: 'De lana', full: 'Gorro de lana', needs: { track: 'chatter', level: 5 } },
       { id: 'wig', name: 'Peluca', needs: { track: 'aprilFools', level: 1 } },
       { id: 'chupalla', name: 'Chupalla', needs: { track: 'fiestasPatrias', level: 1 } },
       { id: 'pumpkin', name: 'Calabaza', needs: { track: 'halloween', level: 1 } },
       { id: 'cake', name: 'Torta', needs: { track: 'birthday', level: 1 } },
-      { id: 'partyhat', name: 'De fiesta', needs: { track: 'anniversary', level: 1 } },
+      { id: 'partyhat', name: 'De fiesta', full: 'Gorro de fiesta', needs: { track: 'anniversary', level: 1 } },
       { id: 'earmuffs', name: 'Orejeras', needs: { track: 'winter', level: 1 } },
       { id: 'nest', name: 'Nido', needs: { track: 'spring', level: 1 } },
-      { id: 'chumbo', name: 'De chumbo', needs: { track: 'guildWars2', level: 2 } },
+      { id: 'chumbo', name: 'De chumbo', full: 'Gorro de chumbo', needs: { track: 'guildWars2', level: 2 } },
     ],
   },
   {
@@ -168,8 +171,8 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
     nothing: true,
     options: [
       { id: 'glasses', name: 'Redondas' },
-      { id: 'heartglasses', name: 'De corazón', needs: { track: 'supporter', level: 2 } },
-      { id: 'shades', name: 'De sol', needs: { track: 'streak', level: 3 } },
+      { id: 'heartglasses', name: 'De corazón', full: 'Gafas de corazón', needs: { track: 'supporter', level: 2 } },
+      { id: 'shades', name: 'De sol', full: 'Gafas de sol', needs: { track: 'streak', level: 3 } },
     ],
   },
   {
@@ -182,8 +185,8 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'bell', name: 'Cascabel', needs: { track: 'streak', level: 2 } },
       { id: 'collar', name: 'De hojas' },
       { id: 'duckfloat', name: 'Flotador', needs: { track: 'summer', level: 1 } },
-      { id: 'ruff', name: 'De payaso', needs: { track: 'aprilFools', level: 1 } },
-      { id: 'trinkets', name: 'Brillante', needs: { track: 'guildWars2', level: 3 } },
+      { id: 'ruff', name: 'De payaso', full: 'Cuello de payaso', needs: { track: 'aprilFools', level: 1 } },
+      { id: 'trinkets', name: 'Brillante', full: 'Collar brillante', needs: { track: 'guildWars2', level: 3 } },
     ],
   },
   {
@@ -195,9 +198,9 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'butterfly', name: 'Mariposa', needs: { track: 'streak', level: 5 } },
       { id: 'tail', name: 'Colita', needs: { track: 'loyal', level: 3 } },
       { id: 'rainbow', name: 'Arcoíris', needs: { track: 'pride', level: 1 } },
-      { id: 'squirrel', name: 'De ardilla', needs: { track: 'autumn', level: 1 } },
-      { id: 'glider', name: 'Planeador', needs: { track: 'guildWars2', level: 4 } },
-      { id: 'jadebot', name: 'Robotito', needs: { track: 'guildWars2', level: 5 } },
+      { id: 'squirrel', name: 'De ardilla', full: 'Cola de ardilla', needs: { track: 'autumn', level: 1 } },
+      { id: 'glider', name: 'Planeador', full: 'Planeador de hoja', needs: { track: 'guildWars2', level: 4 } },
+      { id: 'jadebot', name: 'Robotito', full: 'Robotito de jade', needs: { track: 'guildWars2', level: 5 } },
     ],
   },
   {
