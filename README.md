@@ -29,6 +29,16 @@ To add one, in `scripts/slots.ts`:
 
 Nine achievements, the thirteen seasons and 28 games fit in one code; a test fails when it's full. A kit also holds at most 256 rows of colours (`readKit`): 75 now and 116 with the seasonal parts, so a game's parts should reuse colours where they can.
 
+## A season's parts
+
+Parts won by being in the stream between two days of the year, one of Leafs Live's seasonal achievements. They are in the kit all year, and on the page they are a surprise:
+
+- Before the season's first day ever (`since`), nobody sees them, except who has them.
+- From that day on everybody does, locked, with what to do for it and until when.
+- After its last day they stay, locked, and say the month they come back. Who won them keeps them.
+
+`season()` in `scripts/slots.ts` has each one: its key in Leafs Live, its name there, what to do, `since` and its days of every year. One without `since` (the birthday, the anniversary) waits for the streamer to say its month: add both then, and `pnpm kit`. Days moved in Leafs Live aren't known here: its parts are still seen from `since` on. `?u=TODAS` shows them all, also the ones still to come: careful with it on stream. The kit is public, so the curious can find them in it.
+
 ## The code
 
 `!hojita HJRN` in chat is a whole Hojita: a version letter, one letter for each choice, and two that notice a typo. It has no letters that are easily confused. A kit only ever adds parts at the end of its lists, so old codes keep working. `!hojita` alone answers with a code that starts with `P`: what that viewer has won. With `R` in place of `P` it's a kit with seasons or games, which pack every level in one number. The page reads it from its link (`?u=PCCF54`) or from the box, and shows which parts are open; it is only for show, Leafs Live checks each part again. `TODAS` opens everything on the page.

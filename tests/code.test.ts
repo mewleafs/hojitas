@@ -5,6 +5,7 @@ import { readCode, readWon, writeCode, writeWon } from '../src/character/code.ts
 import { mostOf, readKit } from '../src/character/kit.ts';
 import { basesOf, choose, fit, missing } from '../src/character/parts.ts';
 import { readPasted } from '../src/page/won.ts';
+import { isOut, when } from '../src/page/seasons.ts';
 import { game } from '../scripts/slots.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -100,7 +101,7 @@ test('locked parts open with the level they need', () => {
 });
 
 test("a game's parts open one after the other", () => {
-  const tracks = [...kit.tracks!, { id: 'halloween', name: 'Dulce o travesura', todo: ['Escribe en el chat'], counts: [1] }, game('mine', 'Minecraft', '27471')];
+  const tracks = [...kit.tracks!.slice(0, 9), { id: 'halloween', name: 'Dulce o travesura', todo: ['Escribe en el chat'], counts: [1] }, game('mine', 'Minecraft', '27471')];
   const at = (track: string, level: number) => ({ id: track + level, name: track, needs: { track, level } });
   const k = { ...kit, tracks, slots: [{ id: 'hat', name: 'Gorro', options: [{ id: 'none', name: 'Nada' }, at('halloween', 1), at('mine', 1), at('mine', 2)] }] };
   const most = mostOf(k);
@@ -111,6 +112,24 @@ test("a game's parts open one after the other", () => {
   assert.deepEqual(tracks.at(-1)!.todo, ['Quédate 30 minutos en un stream de Minecraft', 'Quédate 30 minutos en {n} streams de Minecraft']);
   // A code from before the kit had seasons and games.
   assert.deepEqual(readPasted(k, 'PCCF54')!.won!.levels, [0, 0, 3]);
+});
+
+test("a season's parts are a surprise until its first day, and say when they come back", () => {
+  const track = (id: string) => kit.tracks!.find((t) => t.id === id)!;
+  const out = (id: string, ...days: string[]) => days.map((d) => isOut(track(id), d));
+  assert.deepEqual(out('halloween', '2027-10-23', '2027-10-24', '2027-11-01', '2028-01-01'), [false, true, true, true]);
+  // The streamer hasn't said when.
+  assert.deepEqual(out('birthday', '2027-01-01', '2030-12-31'), [false, false]);
+  assert.deepEqual(out('chatter', '2026-01-01'), [true]);
+  assert.deepEqual(['2027-10-24', '2027-10-31', '2027-11-01', '2028-10-23'].map((d) => when(track('halloween'), d)), ['Hasta el 31 de octubre.', 'Hasta el 31 de octubre.', 'Vuelve en octubre.', 'Vuelve en octubre.']);
+  // Over New Year's.
+  assert.deepEqual(['2026-12-21', '2027-03-20', '2027-03-21'].map((d) => when(track('summer'), d)), ['Hasta el 20 de marzo.', 'Hasta el 20 de marzo.', 'Vuelve en diciembre.']);
+  assert.equal(when(track('chatter'), '2027-01-01'), '');
+  for (const t of kit.tracks!) {
+    if (!t.days) continue;
+    assert.match(t.since!, /^\d{4}-\d\d-\d\d$/, t.id);
+    assert.equal(t.since!.slice(5), t.days[0], `${t.id} is first seen on the day it begins`);
+  }
 });
 
 test('a part this kit does not have is the first one, and slots it does not know are left out', () => {

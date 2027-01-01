@@ -15,6 +15,9 @@ export const WORDS = {
   level: '{track}, nivel {level}.',
   /** For what has one level only, a season. */
   only: '{track}.',
+  /** After a season's name: the last day it can be won, or when it comes back. */
+  until: 'Hasta el {day} de {month}.',
+  back: 'Vuelve en {month}.',
   /** For a game's parts. */
   souvenir: 'Recuerdo de {track}.',
   reached: 'Vas por el nivel {level}.',

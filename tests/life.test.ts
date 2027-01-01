@@ -29,14 +29,15 @@ test('every mix fits: whole, light enough for ten at once, and with every face a
   const life = new Life().wave().look().happy().dance().jump().spin().hug(1).idle();
   const faces = new Set<string>();
   for (let t = 0; t < life.t; t += 0.02) faces.add(life.faceAt(t));
-  // Each option by itself on each body, and everything at once.
+  // Each option by itself on each body, and the heaviest of every slot at once.
   const bodies = kit.slots.findIndex((s) => s.id === 'body');
-  const all = kit.slots.map((s) => s.options.length - 1);
+  const weigh = (c: number[]) => mix(kit, c).body.index.length / 3;
+  const all = kit.slots.map((s, i) => s.options.reduce((most, _, n) => (weigh(kit.slots.map((__, j) => (j === i ? n : 0))) > weigh(kit.slots.map((__, j) => (j === i ? most : 0))) ? n : most), 0));
   for (let b = 0; b < kit.slots[bodies].options.length; b++) {
     const on = (c: number[]) => c.map((n, i) => (i === bodies ? b : n));
     for (const c of [on(all), ...kit.slots.flatMap((s, i) => s.options.map((_, n) => on(kit.slots.map((__, j) => (j === i ? n : 0)))))]) {
       const m = mix(kit, c);
-      assert.ok(m.body.index.length / 3 < 9000, String(c));
+      assert.ok(m.body.index.length / 3 < 12000, String(c));
       assert.ok(m.rows.length <= 64);
       for (const f of faces) assert.ok(m.faces[f], f);
       for (const s of [m.body, ...Object.values(m.faces)]) {

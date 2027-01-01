@@ -110,6 +110,10 @@ export interface Track {
   game?: string;
   /** 30 when it isn't said. */
   minutes?: number;
+  /** A season's: the first day its parts are seen by who doesn't have them, `2027-10-24`. Empty: not known yet, so not seen. */
+  since?: string;
+  /** The days of every year it is won on, both included: `10-24`, `10-31`. */
+  days?: [from: string, to: string];
   /** What the app shows beside its name. */
   emoji?: string;
 }

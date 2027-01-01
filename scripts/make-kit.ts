@@ -41,10 +41,13 @@ const AIM: Record<string, [number, number]> = {
   acorn: [800, 0.005], glasses: [600, 0.006], scarf: [520, 0.01], 'scarf end': [170, 0.01], knot: [70, 0.02], wing: [210, 0.01], 'wing low': [110, 0.02], pattern: [600, 0.008], blush: [60, 0.02],
   holly: [260, 0.008], berries: [300, 0.01], ears: [320, 0.008], 'ear inside': [90, 0.015], vine: [160, 0.02], flower: [720, 0.004], 'flower two': [720, 0.004], 'flower heart': [440, 0.01], crown: [560, 0.006], gems: [170, 0.02], cap: [800, 0.005], gills: [130, 0.01],
   nightcap: [800, 0.005], bobble: [120, 0.01], hem: [260, 0.01], beanie: [600, 0.006], fold: [260, 0.01], 'heart glasses': [360, 0.006], shades: [260, 0.006], freckles: [100, 0.02], moustache: [260, 0.008], plaster: [260, 0.008], nose: [140, 0.01], 'nose shine': [20, 0.05],
+  sweetheart: [360, 0.006], wig: [1400, 0.012], 'rainbow line': [170, 0.004], rainbow: [420, 0.0022], cloud: [280, 0.016], straw: [420, 0.01], ribbon: [160, 0.015], 'ribbon top': [100, 0.015], pumpkin: [900, 0.008], 'pumpkin top': [120, 0.015],
+  'cake plate': [140, 0.015], cake: [460, 0.008], cream: [380, 0.012], candle: [100, 0.02], flame: [50, 0.02], 'party hat': [420, 0.012], puff: [180, 0.018], frill: [520, 0.014], float: [480, 0.012], duck: [220, 0.01], 'duck beak': [50, 0.02], 'duck eyes': [40, 0.03],
+  squirrel: [420, 0.006], 'muff band': [180, 0.008], muffs: [720, 0.005], nest: [700, 0.035], bird: [260, 0.01], 'bird beak': [30, 0.03], 'bird eyes': [40, 0.03], spark: [420, 0.01], 'spark dots': [260, 0.008], 'spark star': [110, 0.02], beard: [360, 0.01], 'beard top': [120, 0.012], ruff: [440, 0.016], 'ruff low': [440, 0.016],
   'bow band': [140, 0.02], bow: [320, 0.008], 'bow knot': [80, 0.015], collar: [200, 0.015], bell: [320, 0.01], 'collar leaf': [700, 0.008], 'collar band': [180, 0.015], butterfly: [360, 0.006], 'butterfly low': [280, 0.008], tail: [260, 0.008], belly: [240, 0.006],
 };
 /** Leaves, petals and wings: thinner than what their outline is moved to the front by (`stage.ts`). */
-const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two', 'flower heart', 'vine']);
+const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two', 'flower heart', 'vine', 'sweetheart', 'spark', 'spark star', 'ruff', 'ruff low', 'rainbow', 'rainbow line']);
 const FACE: [number, number] = [420, 0.01];
 /** The feelings `life.ts` shows; the workshop has more. */
 const FACES = ['calm', 'blink', 'content', 'happy'];

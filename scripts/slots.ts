@@ -29,12 +29,19 @@ export const game = (id: string, name: string, twitch: string, counts = [1, 3], 
   minutes,
 });
 /**
+ * A season's parts, won by being in the stream between two days of the year: one of Leafs Live's
+ * seasonal achievements, by its key there. Nobody sees them on the page before `since`, the day it
+ * begins for the first time; from then on everybody does, and who earned it has them for good.
+ * No `since`: its month isn't known yet, and only who has them sees them.
+ */
+const season = (id: string, name: string, todo: string, since = '', days?: [from: string, to: string]): Track => ({ id, name, todo: [todo], counts: [1], since, days });
+/**
  * What parts are won with: Leafs Live's achievements, by its keys, named as it names them in chat.
  * `counts` is what each level takes there (its SPEC §6.35; its tests check it's the same), and
  * `todo` says it, for one and for more. A code holds places in this list too: new ones go last, and
  * how many levels one has never changes.
- * Besides the nine there may be a season's, by its key there (`halloween`, `counts: [1]`: the years it
- * was earned), and a game's, with `game()`: see *A game's parts* in README.md.
+ * After the nine come the seasons', with `season()`, and the games', with `game()`: see *A season's
+ * parts* and *A game's parts* in README.md.
  */
 export const TRACKS: Track[] = [
   { id: 'chatter', name: 'Conversador', todo: ['Escribe un mensaje en el chat', 'Escribe {n} mensajes en el chat'], counts: [1, 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000] },
@@ -46,6 +53,19 @@ export const TRACKS: Track[] = [
   { id: 'earlyBird', name: 'Madrugador', todo: ['Queda entre los 3 primeros en una carrera del chat', 'Queda {n} veces entre los 3 primeros en las carreras del chat'], counts: [1, 3, 5, 10, 15, 25, 40, 60, 80, 100] },
   { id: 'lucky', name: 'Suertudo', todo: ['Gana un sorteo', 'Gana {n} sorteos'], counts: [1, 2, 3, 5, 7, 10, 15, 20, 30, 50] },
   { id: 'stamps', name: 'Sellos VIP', todo: ['Junta un sello VIP', 'Junta {n} sellos VIP'], counts: [1, 5, 10, 20, 30, 50, 75, 100, 150, 200] },
+  season('valentine', 'Mi cita era el stream', 'Escribe un mensaje en el chat en la semana de San Valentín', '2027-02-10', ['02-10', '02-16']),
+  season('aprilFools', 'No era broma', 'Escribe un mensaje en el chat en la semana de April Fools', '2027-04-01', ['04-01', '04-07']),
+  season('pride', 'Con orgullo', 'Ven a 3 streams en el mes del Orgullo', '2027-06-01', ['06-01', '06-30']),
+  season('fiestasPatrias', 'Tiki tiki ti', 'Escribe un mensaje en el chat en Fiestas Patrias', '2027-09-14', ['09-14', '09-20']),
+  season('halloween', 'Dulce o travesura', 'Escribe un mensaje en el chat en los días de Halloween', '2027-10-24', ['10-24', '10-31']),
+  season('birthday', 'Vine por la torta', 'Ven a 3 streams en el mes del cumpleaños de Mewleafs'),
+  season('anniversary', 'Esto es culpa tuya', 'Ven a 3 streams en el mes del aniversario del canal'),
+  season('summer', 'Verano', 'Ven a 6 streams en verano', '2026-12-21', ['12-21', '03-20']),
+  season('autumn', 'Otoño', 'Ven a 6 streams en otoño', '2027-03-21', ['03-21', '06-20']),
+  season('winter', 'Invierno', 'Ven a 6 streams en invierno', '2027-06-21', ['06-21', '09-20']),
+  season('spring', 'Primavera', 'Ven a 6 streams en primavera', '2027-09-21', ['09-21', '12-20']),
+  season('newYear', 'Año Nuevo', 'Escribe un mensaje en el chat en Año Nuevo', '2027-12-31', ['12-31', '01-02']),
+  season('christmas', 'Viejito Pascuero', 'Escribe un mensaje en el chat en los días de Navidad', '2027-12-18', ['12-18', '12-26']),
 ];
 /** `nothing`: its first option is to wear nothing there. `on`: what its parts stand on. */
 export const SLOTS: { id: string; name: string; nothing?: true; on?: string; options: Choice[] }[] = [
@@ -86,6 +106,8 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'sunflower', name: 'Girasol', needs: { track: 'veteran', level: 3 } },
       { id: 'holly', name: 'Acebo' },
       { id: 'bare', name: 'Sin hojas' },
+      { id: 'sweethearts', name: 'Corazones', needs: { track: 'valentine', level: 1 } },
+      { id: 'firework', name: 'Fuegos', needs: { track: 'newYear', level: 1 } },
     ],
   },
   {
@@ -100,6 +122,13 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'mushroom', name: 'Seta', needs: { track: 'loyal', level: 4 } },
       { id: 'nightcap', name: 'De dormir' },
       { id: 'beanie', name: 'De lana', needs: { track: 'chatter', level: 5 } },
+      { id: 'wig', name: 'Peluca', needs: { track: 'aprilFools', level: 1 } },
+      { id: 'chupalla', name: 'Chupalla', needs: { track: 'fiestasPatrias', level: 1 } },
+      { id: 'pumpkin', name: 'Calabaza', needs: { track: 'halloween', level: 1 } },
+      { id: 'cake', name: 'Torta', needs: { track: 'birthday', level: 1 } },
+      { id: 'partyhat', name: 'De fiesta', needs: { track: 'anniversary', level: 1 } },
+      { id: 'earmuffs', name: 'Orejeras', needs: { track: 'winter', level: 1 } },
+      { id: 'nest', name: 'Nido', needs: { track: 'spring', level: 1 } },
     ],
   },
   {
@@ -124,6 +153,7 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'dizzy', name: 'Mareado', needs: { track: 'player', level: 2 } },
       { id: 'bunny', name: 'Conejito', needs: { track: 'lucky', level: 1 } },
       { id: 'duck', name: 'Patito', needs: { track: 'chatter', level: 4 } },
+      { id: 'clown', name: 'Payaso', needs: { track: 'aprilFools', level: 1 } },
     ],
   },
   {
@@ -145,6 +175,8 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'bow', name: 'Pajarita', needs: { track: 'stamps', level: 2 } },
       { id: 'bell', name: 'Cascabel', needs: { track: 'streak', level: 2 } },
       { id: 'collar', name: 'De hojas' },
+      { id: 'duckfloat', name: 'Flotador', needs: { track: 'summer', level: 1 } },
+      { id: 'ruff', name: 'De payaso', needs: { track: 'aprilFools', level: 1 } },
     ],
   },
   {
@@ -155,6 +187,8 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'wings', name: 'Alitas' },
       { id: 'butterfly', name: 'Mariposa', needs: { track: 'streak', level: 5 } },
       { id: 'tail', name: 'Colita', needs: { track: 'loyal', level: 3 } },
+      { id: 'rainbow', name: 'Arcoíris', needs: { track: 'pride', level: 1 } },
+      { id: 'squirrel', name: 'De ardilla', needs: { track: 'autumn', level: 1 } },
     ],
   },
   {
@@ -177,6 +211,7 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'moustache', name: 'Bigote', needs: { track: 'chatter', level: 3 } },
       { id: 'plaster', name: 'Tirita', needs: { track: 'player', level: 3 } },
       { id: 'nose', name: 'Nariz roja', needs: { track: 'player', level: 4 } },
+      { id: 'beard', name: 'Barba', needs: { track: 'christmas', level: 1 } },
     ],
   },
 ];

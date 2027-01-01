@@ -2,6 +2,7 @@ import { choose, fit, missing, readCode, readKit, writeCode, type Kit } from '..
 import { Alive } from './alive.ts';
 import { KEEP, KEEP_WON, keep, kept } from './keep.ts';
 import { PhotoBox } from './photo-box.ts';
+import { dayOf, isOut, when } from './seasons.ts';
 import { sideways } from './sideways.ts';
 import { Thumbs } from './thumbs.ts';
 import { hasLocked, readPasted } from './won.ts';
@@ -88,12 +89,15 @@ function drawOptions() {
   if (!kit) return;
   tell(null);
   const slot = kit.slots[open];
+  const today = dayOf(new Date());
   const legend = document.createElement('legend');
   legend.textContent = slot.name;
   $('#options').replaceChildren(
     legend,
-    ...slot.options.map((o, n) => {
+    ...slot.options.flatMap((o, n) => {
       const need = needOf(open, n);
+      // A season's parts are a surprise until its first day.
+      if (need && !isOut(need.track, today)) return [];
       const label = document.createElement('label');
       const input = document.createElement('input');
       Object.assign(input, { type: 'radio', name: slot.id, value: String(n), checked: choice[open] === n });
@@ -105,6 +109,7 @@ function drawOptions() {
       };
       const picture = document.createElement('canvas');
       picture.setAttribute('aria-hidden', 'true');
+      picture.dataset.option = String(n);
       const name = document.createElement('span');
       name.textContent = o.name;
       label.append(input, picture, name);
@@ -116,8 +121,9 @@ function drawOptions() {
         label.dataset.todo = fill(need.track.todo[count > 1 ? 1 : 0], { n: count });
         const { track, level, reached } = need;
         const which = fill(track.game ? WORDS.souvenir : track.counts.length > 1 ? WORDS.level : WORDS.only, { track: track.name, level });
+        const days = when(track, today);
         // A game's are told apart by what they take, not by a number.
-        label.dataset.level = reached && !track.game ? `${which} ${fill(WORDS.reached, { level: reached })}` : which;
+        label.dataset.level = reached && !track.game ? `${which} ${fill(WORDS.reached, { level: reached })}` : days ? `${which} ${days}` : which;
         const how = document.createElement('i');
         how.textContent = `. ${label.dataset.todo}. ${label.dataset.level}`;
         label.append(how);
@@ -135,7 +141,7 @@ function drawOptions() {
 
 /** Each option on the Hojita as it is now. */
 function drawPictures() {
-  document.querySelectorAll<HTMLCanvasElement>('#options canvas').forEach((c, n) => thumbs?.draw(c, open, choose(kit!, choice, open, n)));
+  document.querySelectorAll<HTMLCanvasElement>('#options canvas').forEach((c) => thumbs?.draw(c, open, choose(kit!, choice, open, Number(c.dataset.option))));
 }
 
 function show() {
