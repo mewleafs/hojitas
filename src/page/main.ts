@@ -114,7 +114,10 @@ function drawOptions() {
         label.append($<HTMLTemplateElement>('#lock').content.cloneNode(true));
         const count = need.track.counts[need.level - 1];
         label.dataset.todo = fill(need.track.todo[count > 1 ? 1 : 0], { n: count });
-        label.dataset.level = `${fill(WORDS.level, { track: need.track.name, level: need.level })}${need.reached ? ` ${fill(WORDS.reached, { level: need.reached })}` : ''}`;
+        const { track, level, reached } = need;
+        const which = fill(track.game ? WORDS.souvenir : track.counts.length > 1 ? WORDS.level : WORDS.only, { track: track.name, level });
+        // A game's are told apart by what they take, not by a number.
+        label.dataset.level = reached && !track.game ? `${which} ${fill(WORDS.reached, { level: reached })}` : which;
         const how = document.createElement('i');
         how.textContent = `. ${label.dataset.todo}. ${label.dataset.level}`;
         label.append(how);

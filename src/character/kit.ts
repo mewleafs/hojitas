@@ -104,9 +104,18 @@ export interface Track {
   name: string;
   /** What to do for a level: for a count of one, and for more, with `{n}`. */
   todo: string[];
-  /** The count each level takes. */
+  /** The count each level takes. How many there are never changes: won codes count on it. */
   counts: number[];
+  /** A game's parts: its category on Twitch (the ID). What counts is streams of it they were in for `minutes`. */
+  game?: string;
+  /** 30 when it isn't said. */
+  minutes?: number;
+  /** What the app shows beside its name. */
+  emoji?: string;
 }
+
+/** How many levels each of the kit's tracks has, for its won codes. */
+export const mostOf = (kit: Pick<Kit, 'tracks'>): number[] => (kit.tracks ?? []).map((t) => t.counts?.length || 10);
 
 /** Something about the character that can be chosen. The first option is what everyone begins with. New slots go last. */
 export interface Slot {

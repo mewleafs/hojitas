@@ -1,3 +1,5 @@
+import type { Track } from '../src/character/kit.ts';
+
 /**
  * What a viewer can choose, in the kit's order. A code holds places in these lists: add new options
  * at the end of a slot and new slots at the end, never move or take one out (`tests/codes.json`
@@ -14,11 +16,27 @@ export interface Choice {
   needs?: { track: string; level: number };
 }
 /**
+ * A game's parts to win: one stream of it for the first, three for the second, each counted once the
+ * viewer was there half an hour of it. `id` is this kit's own word for it, `twitch` its category's ID
+ * there (`/games?name=` in Twitch's API), by which Leafs Live knows what is being played.
+ */
+export const game = (id: string, name: string, twitch: string, counts = [1, 3], minutes = 30): Track => ({
+  id,
+  name,
+  todo: [`Quédate ${minutes} minutos en un stream de ${name}`, `Quédate ${minutes} minutos en {n} streams de ${name}`],
+  counts,
+  game: twitch,
+  minutes,
+});
+/**
  * What parts are won with: Leafs Live's achievements, by its keys, named as it names them in chat.
  * `counts` is what each level takes there (its SPEC §6.35; its tests check it's the same), and
- * `todo` says it, for one and for more. A code holds places in this list too: new ones go last.
+ * `todo` says it, for one and for more. A code holds places in this list too: new ones go last, and
+ * how many levels one has never changes.
+ * Besides the nine there may be a season's, by its key there (`halloween`, `counts: [1]`: the years it
+ * was earned), and a game's, with `game()`: see *A game's parts* in README.md.
  */
-export const TRACKS = [
+export const TRACKS: Track[] = [
   { id: 'chatter', name: 'Conversador', todo: ['Escribe un mensaje en el chat', 'Escribe {n} mensajes en el chat'], counts: [1, 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000] },
   { id: 'loyal', name: 'Fiel', todo: ['Ven a un stream', 'Ven a {n} streams'], counts: [1, 3, 5, 10, 25, 50, 75, 100, 150, 200] },
   { id: 'streak', name: 'Racha', todo: ['Ven a un stream', 'Ven a {n} streams seguidos'], counts: [2, 3, 5, 7, 10, 15, 20, 30, 40, 50] },

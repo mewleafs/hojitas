@@ -13,6 +13,10 @@ export const WORDS = {
   byHand: 'No se pudo copiar solo. Mantén presionado el código, cópialo y pégalo en el chat.',
   /** After what to do for it. */
   level: '{track}, nivel {level}.',
+  /** For what has one level only, a season. */
+  only: '{track}.',
+  /** For a game's parts. */
+  souvenir: 'Recuerdo de {track}.',
   reached: 'Vas por el nivel {level}.',
   welcome: '¡Listo! Ya puedes usar lo que has desbloqueado.',
   wonTypo: 'Ese código no funciona. Cópialo otra vez del chat.',

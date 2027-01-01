@@ -7,7 +7,9 @@
  *     version
  *
  * A second kind says what a viewer has won: the level they reached on each of the kit's tracks, in
- * the same letters, with `P` where the version goes. Chat gives it, and the page reads it.
+ * the same letters, with `P` where the version goes. Chat gives it, and the page reads it. That has a
+ * letter for each track, so a kit with more than the ten-level ones (a season, a game) has a third
+ * kind, `R`, with all of them in one number: each track takes only the room its own levels need.
  *
  * Old codes keep working because a kit only ever adds: new slots after the others, new options at
  * the end of a slot. Leafs Live reads the same codes in Rust; `tests/codes.json` keeps both alike.
@@ -19,6 +21,10 @@ const N = LETTERS.length;
 const VERSION = 1;
 /** `P`: what a viewer has won. */
 const WON = 9;
+/** `R`: the same for a kit with tracks of any size. */
+const WON_PACKED = 10;
+/** The levels of a track that doesn't say what each one takes. */
+const LEVELS = 10;
 /** What all characters add up to. Not 0, or one more `C` at the end would go unnoticed. */
 const SUM = 1;
 /** This one says "and more": the option is 22 further on, in the next character. */
@@ -29,8 +35,22 @@ const LONGEST = N;
 export type Read = { ok: true; choice: number[] } | { ok: false; why: 'typo' | 'newer' | 'won' };
 
 export const writeCode = (choice: readonly number[]): string => write(VERSION, choice);
-/** `levels`: the one reached on each of the kit's tracks. */
-export const writeWon = (levels: readonly number[]): string => write(WON, levels);
+/**
+ * `levels`: the one reached on each of the kit's tracks. `most`: how many each track has, which a
+ * track can never change: what comes after it in the number would mean something else.
+ */
+export function writeWon(levels: readonly number[], most: readonly number[] = []): string {
+  if (most.every((n) => n === LEVELS)) return write(WON, levels);
+  let all = 0n;
+  let worth = 1n;
+  most.forEach((n, i) => {
+    all += worth * BigInt(Math.max(0, Math.min(n, levels[i] ?? 0)));
+    worth *= BigInt(n + 1);
+  });
+  const digits: number[] = [];
+  for (; all; all /= BigInt(MORE)) digits.push(Number(all % BigInt(MORE)));
+  return write(WON_PACKED, digits);
+}
 
 function write(kind: number, choice: readonly number[]): string {
   const d = [kind];
@@ -52,13 +72,22 @@ function write(kind: number, choice: readonly number[]): string {
 export function readCode(text: string): Read {
   const r = read(text);
   if (!r) return { ok: false, why: 'typo' };
-  return r.kind === VERSION ? { ok: true, choice: r.list } : { ok: false, why: r.kind === WON ? 'won' : 'newer' };
+  return r.kind === VERSION ? { ok: true, choice: r.list } : { ok: false, why: r.kind === WON || r.kind === WON_PACKED ? 'won' : 'newer' };
 }
 
 /** The level reached on each of the kit's tracks, or null when it isn't that kind of code. */
-export function readWon(text: string): number[] | null {
+export function readWon(text: string, most: readonly number[] = []): number[] | null {
   const r = read(text);
-  return r?.kind === WON ? r.list : null;
+  if (r?.kind === WON) return r.list;
+  if (r?.kind !== WON_PACKED) return null;
+  let all = r.list.reduceRight((n, d) => n * BigInt(MORE) + BigInt(d), 0n);
+  const levels = most.map((n) => {
+    const level = Number(all % BigInt(n + 1));
+    all /= BigInt(n + 1);
+    return level;
+  });
+  while (levels.at(-1) === 0) levels.pop();
+  return levels;
 }
 
 function read(text: string): { kind: number; list: number[] } | null {
@@ -77,7 +106,7 @@ function read(text: string): { kind: number; list: number[] } | null {
     }
   }
   // Another version may write the rest in its own way.
-  if (more && (d[0] === VERSION || d[0] === WON)) return null;
+  if (more && (d[0] === VERSION || d[0] === WON || d[0] === WON_PACKED)) return null;
   while (choice.at(-1) === 0) choice.pop();
   return { kind: d[0], list: choice };
 }

@@ -25,6 +25,7 @@ The page where viewers make their own Hojita (the little sprout that stands for 
 - **Wallpapers**: [docs/wallpapers.md](docs/wallpapers.md) before changing one or adding a set. `src/page/places.ts` has the places for the viewer's own Hojita, `src/making/scenes.ts` the ready-made ones; `pnpm wallpapers` writes their files, never by hand.
 - **Cursors for Windows**: [docs/cursors.md](docs/cursors.md). Made in the viewer's browser (`src/cursors`), so a new part is on them by itself.
 - **Parts to win**: an option's `needs` in `scripts/slots.ts` is the only place that says it. **A new part that locks something**: add it there, `pnpm kit`, and tell the streamer to add the new kit file in Leafs Live's widget, or it is locked on the page and unknown on stream. Never lock what is already free (a test checks it).
+- **A game's parts** (Recuerdos, user 2027-01-01): `game()` in `scripts/slots.ts`, how in README.md. Never "drops" on the page: that's Twitch's trademark, and it sounds like something inside the game.
 - A kit is public: only shapes made by the workshop's recipes, nothing from bought assets.
 - Leafs Live is for any streamer, so the format is called `character-kit` and nothing in it says Hojita.
 

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readCode, readWon, writeCode, writeWon } from '../src/character/code.ts';
-import { readKit } from '../src/character/kit.ts';
+import { mostOf, readKit } from '../src/character/kit.ts';
 import { basesOf, choose, fit, missing } from '../src/character/parts.ts';
 import { readPasted } from '../src/page/won.ts';
+import { game } from '../scripts/slots.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const kit = readKit(json('../public/hojita.kit.json'))!;
@@ -13,6 +14,8 @@ const shared = json('codes.json') as {
   read: { text: string; choice: number[] }[];
   bad: { text: string; why: string }[];
   won: { code: string; levels: number[] }[];
+  packed: { code: string; most: number[]; levels: number[] }[];
+  games: Record<string, string>;
   tracks: string[];
   counts: Record<string, number[]>;
   free: Record<string, string[]>;
@@ -28,6 +31,12 @@ test('the shared examples', () => {
   for (const { code, levels } of shared.won) {
     assert.equal(writeWon(levels), code);
     assert.deepEqual(readWon(code), levels, code);
+  }
+  for (const { code, most, levels } of shared.packed) {
+    assert.equal(writeWon(levels, most), code);
+    assert.deepEqual(readWon(code, most), levels, code);
+    // A track more at the end, and it still says the same.
+    assert.deepEqual(readWon(code, [...most, 2]), levels, code);
   }
   for (const { code } of shared.codes) assert.equal(readWon(code), null, code);
   for (const { text, choice } of shared.read) assert.deepEqual(readCode(text), { ok: true, choice }, text);
@@ -58,11 +67,14 @@ test('the kit only ever added options, so the codes out there mean the same', ()
 test('what is won keeps its place too, and nothing that was free is locked', () => {
   assert.deepEqual(kit.tracks!.map((t) => t.id), shared.tracks, 'add new tracks to codes.json, at the end');
   assert.deepEqual(Object.fromEntries(kit.tracks!.map((t) => [t.id, t.counts])), shared.counts, 'what levels take is checked in Leafs Live from codes.json');
+  assert.deepEqual(Object.fromEntries(kit.tracks!.filter((t) => t.game).map((t) => [t.id, t.game])), shared.games, "add new games to codes.json's games, with their category on Twitch");
+  const most = mostOf(kit);
+  assert.doesNotThrow(() => writeWon(most, most), 'what someone with everything has must fit in a code');
   for (const s of kit.slots)
     s.options.forEach((o, i) => {
       if (!i || shared.free[s.id]?.includes(o.id)) assert.equal(o.needs, undefined, `${s.id} ${o.id}`);
       else assert.ok(o.needs, `${s.id} ${o.id} is free: add it to codes.json's free`);
-      if (o.needs) assert.ok(shared.tracks.includes(o.needs.track) && o.needs.level >= 1 && o.needs.level <= 10, `${s.id} ${o.id}`);
+      if (o.needs) assert.ok(shared.tracks.includes(o.needs.track) && o.needs.level >= 1 && o.needs.level <= kit.tracks!.find((t) => t.id === o.needs!.track)!.counts.length, `${s.id} ${o.id}`);
     });
 });
 
@@ -85,6 +97,20 @@ test('locked parts open with the level they need', () => {
   assert.deepEqual(readPasted(k, '?u=PCCF54&h=HJRN'), both);
   assert.deepEqual(readPasted(k, 'https://a.example/hojitas/?u=PCCF54&h=HJRN'), both);
   assert.equal(readPasted(k, 'hola'), null);
+});
+
+test("a game's parts open one after the other", () => {
+  const tracks = [...kit.tracks!, { id: 'halloween', name: 'Dulce o travesura', todo: ['Escribe en el chat'], counts: [1] }, game('mine', 'Minecraft', '27471')];
+  const at = (track: string, level: number) => ({ id: track + level, name: track, needs: { track, level } });
+  const k = { ...kit, tracks, slots: [{ id: 'hat', name: 'Gorro', options: [{ id: 'none', name: 'Nada' }, at('halloween', 1), at('mine', 1), at('mine', 2)] }] };
+  const most = mostOf(k);
+  assert.deepEqual(most.slice(-3), [10, 1, 2]);
+  const levels = [...Array(most.length - 1).fill(0), 1];
+  const got = readPasted(k, `@ana https://a.example/?u=${writeWon(levels, most)}`)!.won!.levels;
+  assert.deepEqual([1, 2, 3].map((o) => missing(k, [o], got).length), [1, 0, 1]);
+  assert.deepEqual(tracks.at(-1)!.todo, ['Quédate 30 minutos en un stream de Minecraft', 'Quédate 30 minutos en {n} streams de Minecraft']);
+  // A code from before the kit had seasons and games.
+  assert.deepEqual(readPasted(k, 'PCCF54')!.won!.levels, [0, 0, 3]);
 });
 
 test('a part this kit does not have is the first one, and slots it does not know are left out', () => {

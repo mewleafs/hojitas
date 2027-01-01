@@ -1,5 +1,5 @@
 /** What the viewer has won, as the code from chat says. Only for show: Leafs Live checks every part again. */
-import { readCode, readWon, type Kit } from '../character/index.ts';
+import { mostOf, readCode, readWon, type Kit } from '../character/index.ts';
 
 /** Opens everything on this page, to show it off. On stream it wins nothing. */
 const ALL = 'TODAS';
@@ -14,7 +14,7 @@ export interface Pasted {
 export function readPasted(kit: Kit, text: string): Pasted | null {
   const out: Pasted = {};
   for (const word of [...[...text.matchAll(/[?&][uh]=([^&#\s]+)/g)].map((m) => m[1]), ...text.split(/\s+/)]) {
-    const levels = word.toUpperCase() === ALL ? (kit.tracks ?? []).map(() => Infinity) : readWon(word);
+    const levels = word.toUpperCase() === ALL ? (kit.tracks ?? []).map(() => Infinity) : readWon(word, mostOf(kit));
     const look = readCode(word);
     if (levels) out.won ??= { levels, code: word };
     else if (look.ok) out.look ??= look.choice;

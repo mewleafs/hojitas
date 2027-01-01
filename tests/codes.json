@@ -38,6 +38,7 @@
     {"text":"ñandú","why":"typo"},
     {"text":"🌱","why":"typo"},
     {"text":"PGFD5T","why":"won"},
+    {"text":"RT3RC","why":"won"},
     {"text":"DGPP","why":"newer"},
     {"text":"FHDF2C","why":"newer"}
   ],
@@ -48,6 +49,14 @@
     {"code":"PCCF54","levels":[0,0,3]},
     {"code":"PRRRRRRRRRJW","levels":[10,10,10,10,10,10,10,10,10]},
     {"code":"PJGFGHFCCDYD","levels":[5,4,3,4,1,3,0,0,2]}
+  ],
+  "packed": [
+    {"code":"RFT","most":[10,10,10,10,10,10,10,10,10,1,2],"levels":[]},
+    {"code":"RT3RC","most":[10,10,10,10,10,10,10,10,10,1,2],"levels":[0,0,3]},
+    {"code":"RT3D2T4747","most":[10,10,10,10,10,10,10,10,10,1,2],"levels":[0,0,0,0,0,0,0,0,0,1]},
+    {"code":"R35TCP87FMH","most":[10,10,10,10,10,10,10,10,10,1,2],"levels":[5,4,3,4,1,3,0,0,2,0,2]},
+    {"code":"R8R3DG4YJTK","most":[10,10,10,10,10,10,10,10,10,1,2],"levels":[10,10,10,10,10,10,10,10,10,1,2]},
+    {"code":"RHY9","most":[1],"levels":[1]}
   ],
   "tracks": ["chatter", "loyal", "streak", "player", "supporter", "veteran", "earlyBird", "lucky", "stamps"],
   "counts": {
@@ -61,6 +70,7 @@
     "lucky": [1, 2, 3, 5, 7, 10, 15, 20, 30, 50],
     "stamps": [1, 5, 10, 20, 30, 50, 75, 100, 150, 200]
   },
+  "games": {},
   "free": {
     "color": ["blossom", "sun", "maple", "dew", "lilac"],
     "body": ["mochi", "drop", "round", "bean"],

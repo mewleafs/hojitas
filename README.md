@@ -16,8 +16,21 @@ pnpm test
 
 They are a gift for personal use: share them, but don't sell them.
 
+## A game's parts
+
+Parts won by watching a game being played: one for the first stream of it, a better one for the third. A stream counts once the viewer was there half an hour while that game was on, just watching included; Leafs Live keeps that count, from the game's category on Twitch. Nothing is lost by missing a day: the parts are there every time the game is played again.
+
+To add one, in `scripts/slots.ts`:
+
+1. At the end of `TRACKS`: `game('minecraft', 'Minecraft', '27471')`, with the category's ID on Twitch.
+2. Its two parts at the end of their slots, with `needs: { track: 'minecraft', level: 1 }` and `level: 2`. Shapes inspired by the game, never its characters or its logo.
+3. The same in `tests/codes.json` (`tracks`, `counts`, `games`, `options`), then `pnpm kit` and `pnpm test`.
+4. The page goes online, and the new kit file goes in Leafs Live's Characters widget, both before that stream.
+
+Nine achievements, the thirteen seasons and 28 games fit in one code; a test fails when it's full. A kit also holds at most 256 rows of colours (`readKit`): 75 now and 116 with the seasonal parts, so a game's parts should reuse colours where they can.
+
 ## The code
 
-`!hojita HJRN` in chat is a whole Hojita: a version letter, one letter for each choice, and two that notice a typo. It has no letters that are easily confused. A kit only ever adds parts at the end of its lists, so old codes keep working. `!hojita` alone answers with a code that starts with `P`: what that viewer has won. The page reads it from its link (`?u=PCCF54`) or from the box, and shows which parts are open; it is only for show, Leafs Live checks each part again. `TODAS` opens everything on the page.
+`!hojita HJRN` in chat is a whole Hojita: a version letter, one letter for each choice, and two that notice a typo. It has no letters that are easily confused. A kit only ever adds parts at the end of its lists, so old codes keep working. `!hojita` alone answers with a code that starts with `P`: what that viewer has won. With `R` in place of `P` it's a kit with seasons or games, which pack every level in one number. The page reads it from its link (`?u=PCCF54`) or from the box, and shows which parts are open; it is only for show, Leafs Live checks each part again. `TODAS` opens everything on the page.
 
 The format is in `src/character/code.ts`, with examples for any other reader in `tests/codes.json`.
