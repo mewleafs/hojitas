@@ -1,5 +1,6 @@
 /** One character on a canvas, living on its own: it breathes, blinks, now and then looks around, and is happy when asked. */
-import { Life, mix, Stage, Swing, type Actor, type Kit } from '../character/index.ts';
+import { Life, Stage, Swing, type Actor, type Kit } from '../character/index.ts';
+import { reach } from './reach.ts';
 
 /** Body heights it needs above its feet and to the sides, at least: nearly all of them, so that it keeps its size while parts are tried on. */
 const TALL = 1.7;
@@ -40,12 +41,7 @@ export class Alive {
     this.rests = 0;
     this.actor.choice = choice;
     // A firework on a pumpkin is higher than that, and would be over the title.
-    const { position } = mix(this.kit, choice).body;
-    let [side, top] = [0, 0];
-    for (let i = 0; i < position.length; i += 3) {
-      side = Math.max(side, Math.abs(position[i]));
-      top = Math.max(top, position[i + 2]);
-    }
+    const { side, top } = reach(this.kit, choice);
     this.tall = Math.max(TALL, top + 0.05);
     this.wide = Math.max(WIDE, side * 2 + 0.06);
     this.wake();

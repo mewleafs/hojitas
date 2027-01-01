@@ -18,16 +18,18 @@ They are a gift for personal use: share them, but don't sell them.
 
 ## A game's parts
 
-Parts won by watching a game being played: one for the first stream of it, a better one for the third. A stream counts once the viewer was there half an hour while that game was on, just watching included; Leafs Live keeps that count, from the game's category on Twitch. Nothing is lost by missing a day: the parts are there every time the game is played again.
+Parts won by watching a game being played: usually one for the first stream of it and a better one for the third, or more steps for a game played often (Guild Wars 2: 1, 3, 6, 10, 25, 50 and, for the joke, 67). A stream counts once the viewer was there half an hour while that game was on, just watching included; Leafs Live keeps that count, from the game's category on Twitch. Nothing is lost by missing a day: the parts are there every time the game is played again.
 
 To add one, in `scripts/slots.ts`:
 
-1. At the end of `TRACKS`: `game('minecraft', 'Minecraft', '27471')`, with the category's ID on Twitch.
-2. Its two parts at the end of their slots, with `needs: { track: 'minecraft', level: 1 }` and `level: 2`. Shapes inspired by the game, never its characters or its logo.
+1. At the end of `TRACKS`: `game('minecraft', 'Minecraft', '27471')`, with the category's ID on Twitch, and its steps if they aren't 1 and 3. They are for good once the page is online.
+2. Its parts at the end of their slots, with `needs: { track: 'minecraft', level: 1 }` and `level: 2`. Shapes inspired by the game, never its characters or its logo.
 3. The same in `tests/codes.json` (`tracks`, `counts`, `games`, `options`), then `pnpm kit` and `pnpm test`.
 4. The page goes online, and the new kit file goes in Leafs Live's Characters widget, both before that stream.
 
-Nine achievements, the thirteen seasons and 28 games fit in one code; a test fails when it's full. A kit also holds at most 256 rows of colours (`readKit`): 75 now and 116 with the seasonal parts, so a game's parts should reuse colours where they can.
+Nine achievements, the thirteen seasons and 28 games fit in one code; a test fails when it's full. A kit also holds at most 256 rows of colours (`readKit`): 148 with the seasonal ones and Guild Wars 2's, so a game's parts should reuse colours where they can.
+
+**What a game's owner asks for** goes in the footer of both pages. Guild Wars 2: ArenaNet lets fans make things only if nobody pays for them, so its parts are never won with subs or bits, and wants its notice shown.
 
 ## A season's parts
 

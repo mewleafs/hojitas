@@ -67,6 +67,7 @@ export const TRACKS: Track[] = [
   season('spring', 'Primavera', 'Ven a 6 streams en primavera', '2027-09-21', ['09-21', '12-20']),
   season('newYear', 'Año Nuevo', 'Escribe un mensaje en el chat en Año Nuevo', '2027-12-31', ['12-31', '01-02']),
   season('christmas', 'Viejito Pascuero', 'Escribe un mensaje en el chat en los días de Navidad', '2027-12-18', ['12-18', '12-26']),
+  game('guildWars2', 'Guild Wars 2', '19357', [1, 3, 6, 10, 25, 50, 67]),
 ];
 /** `nothing`: its first option is to wear nothing there. `on`: what its parts stand on. */
 export const SLOTS: { id: string; name: string; nothing?: true; on?: string; options: Choice[] }[] = [
@@ -109,6 +110,9 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'bare', name: 'Sin hojas' },
       { id: 'sweethearts', name: 'Corazones', needs: { track: 'valentine', level: 1 } },
       { id: 'firework', name: 'Fuegos', needs: { track: 'newYear', level: 1 } },
+      { id: 'apple', name: 'Manzana', needs: { track: 'guildWars2', level: 1 } },
+      { id: 'hojandante', name: 'Hojandante', needs: { track: 'guildWars2', level: 6 } },
+      { id: 'hojacat', name: 'Gatuno', needs: { track: 'guildWars2', level: 7 } },
     ],
   },
   {
@@ -130,6 +134,7 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'partyhat', name: 'De fiesta', needs: { track: 'anniversary', level: 1 } },
       { id: 'earmuffs', name: 'Orejeras', needs: { track: 'winter', level: 1 } },
       { id: 'nest', name: 'Nido', needs: { track: 'spring', level: 1 } },
+      { id: 'chumbo', name: 'De chumbo', needs: { track: 'guildWars2', level: 2 } },
     ],
   },
   {
@@ -178,6 +183,7 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'collar', name: 'De hojas' },
       { id: 'duckfloat', name: 'Flotador', needs: { track: 'summer', level: 1 } },
       { id: 'ruff', name: 'De payaso', needs: { track: 'aprilFools', level: 1 } },
+      { id: 'trinkets', name: 'Brillante', needs: { track: 'guildWars2', level: 3 } },
     ],
   },
   {
@@ -190,6 +196,8 @@ export const SLOTS: { id: string; name: string; nothing?: true; on?: string; opt
       { id: 'tail', name: 'Colita', needs: { track: 'loyal', level: 3 } },
       { id: 'rainbow', name: 'Arcoíris', needs: { track: 'pride', level: 1 } },
       { id: 'squirrel', name: 'De ardilla', needs: { track: 'autumn', level: 1 } },
+      { id: 'glider', name: 'Planeador', needs: { track: 'guildWars2', level: 4 } },
+      { id: 'jadebot', name: 'Robotito', needs: { track: 'guildWars2', level: 5 } },
     ],
   },
   {

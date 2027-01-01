@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readKit, unpack } from '../src/character/kit.ts';
-import { mix, open } from '../src/character/mix.ts';
+import { mix, mover, open } from '../src/character/mix.ts';
 import { boneTurns, Life, REST, Swing } from '../src/character/life.ts';
 
 const kit = readKit(JSON.parse(readFileSync(new URL('../public/hojita.kit.json', import.meta.url), 'utf8')))!;
@@ -55,6 +55,23 @@ test('a hat lifts what grows, and a part on the first body stays where it was ma
   assert.ok(Math.abs(mix(kit, at('hat', 1)).bones[stalk][2] - mix(kit, []).bones[stalk][2] - 0.05) < 1e-6);
   const face = kit.slots.find((s) => s.id === 'face')!.options[0].part!.faces!.calm;
   assert.deepEqual(mix(kit, []).faces.calm.position, open(kit.meshes[face]).position);
+});
+
+test('what grows stands on the same place of a tall hat on every body', () => {
+  const slot = (id: string) => kit.slots.findIndex((s) => s.id === id);
+  const bodies = kit.slots[slot('body')].options;
+  const first = bodies[0].part!;
+  const stalk = kit.bones.findIndex((b) => b.name === 'stalk');
+  for (const [n, hat] of kit.slots[slot('hat')].options.entries()) {
+    if (hat.part?.way !== 'sit' || !hat.part.lift) continue;
+    for (const [b, body] of bodies.entries()) {
+      const to: [number, number, number] = [0, 0, 0];
+      mover(kit.deep, first, body.part!, 'hat', 0, 'sit')(0, 0, first.places!.growth.at[2] + hat.part.lift, to);
+      const high = (worn: number) => mix(kit, kit.slots.map((_, i) => (i === slot('hat') ? worn : i === slot('body') ? b : 0))).bones[stalk][2];
+      const [lift, want] = [high(n) - high(0), to[2] - body.part!.places!.growth.at[2]];
+      assert.ok(Math.abs(lift - want) < 0.002, `${hat.id} on ${body.id}: ${lift} and ${want}`);
+    }
+  }
 });
 
 test('keys are in order, so no move jumps', () => {

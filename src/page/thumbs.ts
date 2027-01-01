@@ -1,6 +1,7 @@
 /** Small pictures of the options, each one the viewer's own Hojita with that part on. */
 import { fit, Life, Stage, Swing, type Kit } from '../character/index.ts';
 import { standing, type Stance } from './poses.ts';
+import { reach } from './reach.ts';
 
 /** How close each slot is looked at: how much of the picture's height a body is, and where it looks, from the slot's own place. The rest is shown whole. */
 const CLOSE: Record<string, { body: number; up: number }> = {
@@ -25,12 +26,13 @@ export class Thumbs {
     const places = this.places(choice);
     const id = this.kit.slots[slot].id;
     const near = CLOSE[id];
-    this.picture(to, this.life, choice, near?.body ?? 0.55, near ? places[id].at[2] + near.up : this.middle(choice));
+    if (near) this.picture(to, this.life, choice, near.body, places[id].at[2] + near.up);
+    else this.whole(to, this.life, choice, 0.55);
   }
 
   /** All of it, standing like that. */
   stand(to: HTMLCanvasElement, stance: Stance, choice: number[]) {
-    this.picture(to, standing(stance), choice, 0.48, this.middle(choice) * (stance.keys.sq ?? 1) + (stance.keys.z ?? 0) / 2);
+    this.whole(to, standing(stance), choice, 0.48, stance.keys.sq ?? 1, stance.keys.z ?? 0);
   }
 
   private places(choice: number[]) {
@@ -39,10 +41,12 @@ export class Thumbs {
     return kit.slots[at].options[fit(kit, choice)[at]].part!.places!;
   }
 
-  /** Of the body and what grows on it. */
-  private middle(choice: number[]) {
+  /** The body and what grows on it, in one size for all, smaller only when what it wears reaches further. */
+  private whole(to: HTMLCanvasElement, life: Life, choice: number[], size: number, squash = 1, up = 0) {
     const { growth } = this.places(choice);
-    return (growth.at[2] + 0.6 * growth.size) / 2;
+    const { side, top } = reach(this.kit, choice);
+    const high = Math.max(growth.at[2] + 0.6 * growth.size, top) * squash + up;
+    this.picture(to, life, choice, Math.min(size, 0.96 / (high + 0.06), 0.48 / side), high / 2);
   }
 
   /** A body is so much of the picture's height; `middle` is how far above its feet the picture's middle is. */

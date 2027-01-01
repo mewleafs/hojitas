@@ -45,9 +45,12 @@ const AIM: Record<string, [number, number]> = {
   'cake plate': [140, 0.015], cake: [460, 0.008], cream: [380, 0.012], candle: [100, 0.02], flame: [50, 0.02], 'party hat': [420, 0.012], puff: [180, 0.018], frill: [520, 0.014], float: [480, 0.012], duck: [220, 0.01], 'duck beak': [50, 0.02], 'duck eyes': [40, 0.03],
   squirrel: [420, 0.006], 'muff band': [180, 0.008], muffs: [720, 0.005], nest: [700, 0.035], bird: [260, 0.01], 'bird beak': [30, 0.03], 'bird eyes': [40, 0.03], spark: [420, 0.01], 'spark dots': [260, 0.008], 'spark star': [110, 0.02], beard: [360, 0.01], 'beard top': [120, 0.012], ruff: [440, 0.016], 'ruff low': [440, 0.016],
   'bow band': [140, 0.02], bow: [320, 0.008], 'bow knot': [80, 0.015], collar: [200, 0.015], bell: [320, 0.01], 'collar leaf': [700, 0.008], 'collar band': [180, 0.015], butterfly: [360, 0.006], 'butterfly low': [280, 0.008], tail: [260, 0.008], belly: [240, 0.006],
+  apple: [300, 0.008], cactus: [900, 0.008], thorns: [135, 0.02], 'cactus groove': [420, 0.008], 'cactus flower': [520, 0.012], string: [200, 0.012], coin: [150, 0.02], 'coin star': [90, 0.02], button: [140, 0.02], 'button holes': [80, 0.03], gem: [60, 0.02], 'gem top': [30, 0.03], spoon: [100, 0.02], 'spoon handle': [60, 0.03], 'spoon bowl': [60, 0.03], glint: [40, 0.03],
+  glider: [420, 0.005], 'glider wood': [320, 0.008], robot: [300, 0.008], 'robot face': [140, 0.012], 'robot eyes': [60, 0.03], 'robot metal': [240, 0.012], propeller: [120, 0.012], 'robot light': [120, 0.02],
+  marker: [420, 0.005], 'marker ear': [160, 0.01], 'marker ear inside': [90, 0.015], 'marker vein': [420, 0.006], 'marker leaf': [180, 0.008], 'marker spark': [150, 0.015],
 };
 /** Leaves, petals and wings: thinner than what their outline is moved to the front by (`stage.ts`). */
-const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two', 'flower heart', 'vine', 'sweetheart', 'spark', 'spark star', 'ruff', 'ruff low', 'rainbow', 'rainbow line']);
+const THIN = new Set(['leaf', 'petal', 'clover', 'maple', 'leaflet', 'sepal', 'holly', 'wing', 'wing low', 'butterfly', 'butterfly low', 'collar leaf', 'flower', 'flower two', 'flower heart', 'vine', 'sweetheart', 'spark', 'spark star', 'ruff', 'ruff low', 'rainbow', 'rainbow line', 'cactus flower', 'glider', 'propeller', 'marker spark', 'marker leaf', 'marker ear', 'marker ear inside', 'coin', 'button', 'gem', 'spoon', 'spoon handle']);
 const FACE: [number, number] = [420, 0.01];
 /** The feelings `life.ts` shows; the workshop has more. */
 const FACES = ['calm', 'blink', 'content', 'happy'];

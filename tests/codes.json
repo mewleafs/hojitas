@@ -58,7 +58,7 @@
     {"code":"R8R3DG4YJTK","most":[10,10,10,10,10,10,10,10,10,1,2],"levels":[10,10,10,10,10,10,10,10,10,1,2]},
     {"code":"RHY9","most":[1],"levels":[1]}
   ],
-  "tracks": ["chatter", "loyal", "streak", "player", "supporter", "veteran", "earlyBird", "lucky", "stamps", "valentine", "aprilFools", "pride", "fiestasPatrias", "halloween", "birthday", "anniversary", "summer", "autumn", "winter", "spring", "newYear", "christmas"],
+  "tracks": ["chatter", "loyal", "streak", "player", "supporter", "veteran", "earlyBird", "lucky", "stamps", "valentine", "aprilFools", "pride", "fiestasPatrias", "halloween", "birthday", "anniversary", "summer", "autumn", "winter", "spring", "newYear", "christmas", "guildWars2"],
   "counts": {
     "chatter": [1, 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000],
     "loyal": [1, 3, 5, 10, 25, 50, 75, 100, 150, 200],
@@ -81,9 +81,10 @@
     "winter": [1],
     "spring": [1],
     "newYear": [1],
-    "christmas": [1]
+    "christmas": [1],
+    "guildWars2": [1, 3, 6, 10, 25, 50, 67]
   },
-  "games": {},
+  "games": {"guildWars2": "19357"},
   "free": {
     "color": ["blossom", "sun", "maple", "dew", "lilac"],
     "body": ["mochi", "drop", "round", "bean"],
@@ -99,12 +100,12 @@
   "options": {
     "color": ["sprout", "blossom", "sun", "maple", "dew", "lilac"],
     "body": ["sprout", "mochi", "drop", "round", "bean"],
-    "growth": ["leaves", "flower", "clover", "maple", "fern", "bud", "sunflower", "holly", "bare", "sweethearts", "firework"],
-    "hat": ["none", "acorn", "ears", "flowers", "crown", "mushroom", "nightcap", "beanie", "wig", "chupalla", "pumpkin", "cake", "partyhat", "earmuffs", "nest"],
+    "growth": ["leaves", "flower", "clover", "maple", "fern", "bud", "sunflower", "holly", "bare", "sweethearts", "firework", "apple", "hojandante", "hojacat"],
+    "hat": ["none", "acorn", "ears", "flowers", "crown", "mushroom", "nightcap", "beanie", "wig", "chupalla", "pumpkin", "cake", "partyhat", "earmuffs", "nest", "chumbo"],
     "face": ["classic", "shiny", "kitty", "grumpy", "love", "stars", "wink", "sleepy", "cheerful", "laugh", "lashes", "teary", "cheeky", "vampire", "amazed", "dizzy", "bunny", "duck", "clown"],
     "extra": ["none", "glasses", "heartglasses", "shades"],
-    "neck": ["none", "scarf", "bow", "bell", "collar", "duckfloat", "ruff"],
-    "back": ["none", "wings", "butterfly", "tail", "rainbow", "squirrel"],
+    "neck": ["none", "scarf", "bow", "bell", "collar", "duckfloat", "ruff", "trinkets"],
+    "back": ["none", "wings", "butterfly", "tail", "rainbow", "squirrel", "glider", "jadebot"],
     "pattern": ["none", "dots", "belly", "hearts", "stripes"],
     "detail": ["none", "freckles", "moustache", "plaster", "nose", "beard"]
   }

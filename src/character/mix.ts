@@ -52,6 +52,17 @@ function side(o: Outline) {
   return { z: o.z.slice(from).map((z) => (top = Math.max(top, z))), r: o.r.slice(from), middle: o.middle.slice(from) };
 }
 
+/** How much higher than on the first body `a` a slot's part that goes its own way (`sit`) is on `b`. */
+const taller = (a: Part, b: Part, slot: string) => Math.max(0.75, (b.outline!.z.at(-1)! - b.places![slot].at[2]) / (a.outline!.z.at(-1)! - a.places![slot].at[2]));
+
+/** How far what is worn in slot `on` lifts what stands on it: with a hat that goes its own way, to the same place on its top. */
+function lifted(a: Part, b: Part, on: string, under?: Part): number {
+  if (!under?.lift) return 0;
+  const at = b.places![on];
+  if (under.way !== 'sit') return under.lift * at.size;
+  return at.at[2] + (a.places!.growth.at[2] + under.lift - a.places![on].at[2]) * taller(a, b, on) - b.places!.growth.at[2];
+}
+
 /** Moves points of a slot's part from the first body `a` onto `b`. */
 export function mover(deep: number, a: Part, b: Part, slot: string, lift: number, way: Place['way'] | 'sit' = b.places![slot].way): Move {
   const A = a.places![slot];
@@ -70,7 +81,7 @@ export function mover(deep: number, a: Part, b: Part, slot: string, lift: number
   if (way === 'sit') {
     const ra = on(sa.z, sa.r, A.at[2]);
     const rb = on(sb.z, sb.r, B.at[2]);
-    const high = Math.max(0.75, (ob.z.at(-1)! - B.at[2]) / (oa.z.at(-1)! - A.at[2]));
+    const high = taller(a, b, slot);
     return (x, y, z, out) => {
       const r = Math.hypot(x, y / deep);
       const f = r < ra ? rb / ra : (rb + r - ra) / r;
@@ -201,7 +212,7 @@ export function mix(kit: Kit, choice: readonly number[], mesh: (i: number) => Sh
     const part = worn.get(slot.id);
     if (!part) continue;
     const under = slot.on ? worn.get(slot.on) : undefined;
-    const lift = under?.lift ? under.lift * body.places![slot.on!].size : 0;
+    const lift = slot.on ? lifted(first, body, slot.on, under) : 0;
     const place = part === body ? undefined : body.places![slot.id];
     const move = place && (body !== first || lift) ? mover(kit.deep, first, body, slot.id, lift, part.way) : null;
     const made = (i: number): Shape => {
