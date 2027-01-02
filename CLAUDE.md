@@ -35,7 +35,7 @@ The page where viewers make their own Hojita (the little sprout that stands for 
 - Sub emotes and badges are what subscribers pay for: never as a free download.
 - The page is in Spanish only (the streamer's content is).
 - It must work on a phone: most viewers will open it from the Twitch app.
-- **A push to `main` puts the page online** (`.github/workflows/publish.yml`): only when the streamer says so.
+- **A push to `main` puts the page online** (`.github/workflows/publish.yml`): a request to publish the specified changes covers that deployment. Keep previews local otherwise.
 - Checks: `pnpm typecheck`, `pnpm test`, and look at `bench.html`.
 - `local/` is ignored by git: pictures and notes that aren't for the page. Nothing from it is copied elsewhere in here, and `git status` is read before every commit of pictures.
 - This repository is public: no names, addresses or paths of the user, no Claude co-author.
